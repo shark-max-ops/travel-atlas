@@ -1,0 +1,4062 @@
+/* ==========================================================================
+   旅迹 · ATLAS — 简约自然原木 × 旅者方格手账 × 博物馆实体相框视觉系统
+   Zero neon · Zero cheap badges · Clean UTF-8 Chinese editorial typography
+   ========================================================================== */
+
+:root {
+  --oak-light: #efe8dc;
+  --oak-base: #e7ddd0;
+  --oak-warm: #dfd2c0;
+  --paper-cream: #f7f3ea;
+  --paper-warm: #f3ede1;
+  --paper-grid: rgba(162, 146, 124, 0.22);
+  --ink-primary: #342c24;
+  --ink-secondary: #685949;
+  --ink-muted: #938370;
+  --walnut-deep: #5c4332;
+  --walnut-mid: #74553f;
+  --oak-frame: #bc9a73;
+  --leather-saddle: #7e593e;
+  --leather-dark: #5e3f29;
+  --brass: #b5925b;
+  --brass-bright: #d9bd84;
+  --brass-deep: #876638;
+  --border-hairline: rgba(132, 108, 82, 0.22);
+  --shadow-soft: 0 10px 30px rgba(64, 48, 32, 0.11);
+  --shadow-elevated: 0 22px 54px rgba(56, 40, 24, 0.18);
+
+  --font-serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-hand: "KaiTi", "STKaiti", "Kaiti SC", "FangSong", "Noto Serif SC", serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  color: var(--ink-primary);
+  background: var(--oak-base);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+/* ==========================================================================
+   Minimalist Natural Oak Wood Tabletop Background
+   ========================================================================== */
+.atlas-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.oak-desk-bg {
+  background-color: var(--oak-base);
+  background-image:
+    radial-gradient(ellipse 78% 68% at 68% 36%, rgba(255, 250, 240, 0.44) 0%, transparent 66%),
+    linear-gradient(155deg, rgba(246, 240, 230, 0.34) 0%, rgba(226, 212, 192, 0.28) 100%),
+    var(--wood-desk-tex);
+  background-size: 100% 100%, 100% 100%, 720px 420px;
+}
+
+/* Gentle sunlit botanical leaf shadow cast softly across upper-left */
+.sunlit-leaf-shadow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 36% 24% at 6% 12%, rgba(86, 67, 46, 0.085) 0%, transparent 72%),
+    radial-gradient(ellipse 24% 38% at 14% 28%, rgba(86, 67, 46, 0.06) 0%, transparent 68%),
+    radial-gradient(ellipse 32% 16% at 8% 72%, rgba(86, 67, 46, 0.055) 0%, transparent 70%);
+}
+
+/* Boot / Error paper card */
+.boot-paper-card {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 340px;
+  height: 196px;
+  background: var(--paper-cream);
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  z-index: 10;
+}
+
+.boot-paper-card h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  letter-spacing: 0.14em;
+}
+
+.boot-paper-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.boot-compass-ring {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(181, 146, 91, 0.35);
+  border-top-color: var(--brass);
+  animation: spinSlow 1.4s linear infinite;
+}
+
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+   Map Viewport & Shared Warm Wood-Glass Pills
+   ========================================================================== */
+.atlas-map-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  will-change: transform, opacity;
+  transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease;
+}
+
+.atlas-map-viewport.is-pushed-aside {
+  transform: translate3d(-44px, 8px, 0) scale(0.968);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.atlas-top-hud {
+  position: absolute;
+  top: 20px;
+  left: 26px;
+  right: 26px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.hud-left-cluster {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: auto;
+}
+
+.brand-wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  cursor: pointer;
+  padding-right: 4px;
+}
+
+.brand-zh {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-primary);
+}
+
+.brand-dot {
+  color: var(--brass);
+  font-weight: 700;
+}
+
+.brand-en {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  letter-spacing: 0.16em;
+  color: var(--ink-secondary);
+}
+
+.wood-glass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  background: rgba(248, 244, 236, 0.84);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(145, 118, 86, 0.24);
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(68, 50, 32, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  pointer-events: auto;
+}
+
+.scope-pill-btn {
+  border: none;
+  background: transparent;
+  padding: 6px 15px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: background 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+
+.scope-pill-btn:hover {
+  color: var(--ink-primary);
+}
+
+.scope-pill-btn.active {
+  background: linear-gradient(180deg, #866347 0%, #6a4d37 100%);
+  color: #faf6ee;
+  box-shadow: 0 3px 10px rgba(92, 67, 50, 0.28);
+}
+
+.wood-stat-chip {
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(245, 239, 228, 0.78);
+  border: 1px solid rgba(145, 118, 86, 0.2);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.wood-stat-chip:hover {
+  background: var(--paper-cream);
+  border-color: var(--brass);
+  color: var(--ink-primary);
+}
+
+.hud-right-tools {
+  padding: 4px 7px;
+  gap: 2px;
+}
+
+.hud-tool-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.hud-tool-btn:hover {
+  background: rgba(181, 146, 91, 0.16);
+}
+
+.hud-tool-btn.active {
+  background: var(--walnut-deep);
+  color: #faf6ee;
+}
+
+/* Bulk Paint Tray */
+.bulk-paint-tray {
+  position: absolute;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  max-width: min(740px, 92vw);
+  padding: 7px 14px;
+  background: rgba(248, 244, 236, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(181, 146, 91, 0.45);
+  border-radius: 14px;
+  box-shadow: var(--shadow-soft);
+}
+
+.bulk-tray-label {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.bulk-tray-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+
+/* ==========================================================================
+   Map Stage Layers (3D World Globe & 2D China City Map)
+   ========================================================================== */
+.map-stage-layer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.globe-canvas-host,
+.china-canvas-host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+.globe-desk-shadow {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: min(56vh, 520px);
+  height: min(56vh, 520px);
+  transform: translate(-48%, -44%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(78, 58, 38, 0.22) 0%,
+    rgba(78, 58, 38, 0.1) 48%,
+    transparent 72%
+  );
+  filter: blur(16px);
+  z-index: 1;
+}
+
+.china-unfold-enter {
+  animation: unfoldPaper 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes unfoldPaper {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.map-reset-chip {
+  position: absolute;
+  right: 26px;
+  bottom: 24px;
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: rgba(248, 244, 236, 0.86);
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(68, 50, 32, 0.08);
+  transition: all 180ms ease;
+}
+
+.map-reset-chip:hover {
+  background: var(--paper-cream);
+  color: var(--ink-primary);
+  border-color: var(--brass);
+}
+
+/* Subtle cotton-paper hover tag */
+.hover-paper-tag {
+  pointer-events: none;
+  position: fixed;
+  z-index: 25;
+  padding: 8px 12px;
+  background: rgba(248, 244, 236, 0.95);
+  border: 1px solid rgba(154, 128, 96, 0.32);
+  border-radius: 8px;
+  box-shadow: 0 8px 22px rgba(62, 46, 30, 0.14);
+  min-width: 148px;
+}
+
+.hover-paper-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.hover-paper-en {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.hover-paper-sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
+   Translucent Washi Tape Strips (和纸胶带程序化纹理)
+   ========================================================================== */
+.washi-strip {
+  position: relative;
+  height: 18px;
+  width: 68px;
+  opacity: 0.86;
+  box-shadow: 0 1px 3px rgba(68, 52, 34, 0.14);
+  clip-path: polygon(
+    2% 0%, 98% 0%, 100% 18%, 98% 36%, 100% 56%, 98% 76%, 100% 100%,
+    2% 100%, 0% 80%, 2% 60%, 0% 38%, 2% 18%
+  );
+}
+
+.washi-sage-plaid {
+  background-color: rgba(173, 196, 174, 0.78);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 4px, transparent 4px 10px),
+    repeating-linear-gradient(0deg, rgba(112, 142, 114, 0.25) 0 4px, transparent 4px 10px);
+}
+
+.washi-cream-dot {
+  background-color: rgba(212, 195, 172, 0.8);
+  background-image: radial-gradient(rgba(255, 252, 245, 0.72) 1.5px, transparent 1.5px);
+  background-size: 8px 8px;
+}
+
+.washi-mist-stripe {
+  background-color: rgba(164, 188, 200, 0.78);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.35) 0 3px,
+    transparent 3px 8px
+  );
+}
+
+.washi-terracotta {
+  background-color: rgba(206, 146, 122, 0.76);
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.15), transparent, rgba(140, 82, 58, 0.12));
+}
+
+.washi-ochre-check {
+  background-color: rgba(219, 191, 134, 0.78);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.3) 0 5px, transparent 5px 10px),
+    repeating-linear-gradient(0deg, rgba(166, 128, 66, 0.18) 0 5px, transparent 5px 10px);
+}
+
+/* ==========================================================================
+   Region Floating Cotton-Paper Anchor Card (Mockup #1 & #2)
+   ========================================================================== */
+.anchor-paper-card {
+  position: fixed;
+  z-index: 28;
+  width: 296px;
+  padding: 18px 16px 16px;
+  background: var(--paper-cream);
+  border: 1px solid rgba(154, 128, 96, 0.35);
+  border-radius: 12px;
+  box-shadow: 0 18px 42px rgba(60, 44, 28, 0.18), inset 0 0 0 3px rgba(242, 234, 220, 0.65);
+  animation: cardPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cardPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.anchor-top-tape {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 78px;
+}
+
+.anchor-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.anchor-close-btn:hover {
+  background: rgba(145, 118, 86, 0.14);
+  color: var(--ink-primary);
+}
+
+.anchor-thumb-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.anchor-thumb-slot {
+  border: none;
+  padding: 0;
+  border-radius: 7px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: #e7dfd1;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(60, 44, 28, 0.12);
+}
+
+.anchor-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 280ms ease;
+}
+
+.anchor-thumb-slot:hover .anchor-thumb-img {
+  transform: scale(1.05);
+}
+
+.anchor-thumb-skeleton {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #ece5d8 25%, #f5f0e5 50%, #ece5d8 75%);
+}
+
+.anchor-header {
+  margin-bottom: 12px;
+}
+
+.anchor-title-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.anchor-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.anchor-en {
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.anchor-meta-line {
+  margin-top: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+}
+
+.anchor-coords {
+  font-family: Georgia, monospace;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.anchor-micro-label {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.anchor-status-group {
+  margin-bottom: 10px;
+}
+
+.anchor-status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.status-chip {
+  border: 1px solid rgba(145, 118, 86, 0.28);
+  background: rgba(255, 252, 246, 0.72);
+  color: var(--ink-secondary);
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.status-chip:hover {
+  border-color: var(--brass);
+  color: var(--ink-primary);
+}
+
+.status-chip.active {
+  background: var(--walnut-deep);
+  border-color: var(--walnut-deep);
+  color: #faf6ee;
+}
+
+.anchor-watercolor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.anchor-watercolor-row .anchor-micro-label {
+  margin: 0;
+}
+
+.watercolor-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.watercolor-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+.watercolor-dot:hover {
+  transform: scale(1.16);
+}
+
+.watercolor-dot.active {
+  border-color: var(--ink-primary);
+  box-shadow: 0 0 0 2px var(--paper-cream) inset;
+}
+
+.anchor-signature {
+  margin: 0 0 12px;
+  padding: 7px 9px;
+  background: rgba(235, 227, 212, 0.45);
+  border-left: 2px solid var(--brass);
+  font-family: var(--font-hand);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.anchor-note-text {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+}
+
+.anchor-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.anchor-main-cta {
+  width: 100%;
+  justify-content: center;
+}
+
+.anchor-cta-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 11px;
+}
+
+.anchor-sub-cta {
+  width: 100%;
+  justify-content: center;
+  font-size: 12px;
+}
+
+/* Shared Tactile Buttons */
+.btn-walnut-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #7d5b42 0%, #5c4230 100%);
+  color: #faf6ee;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(92, 66, 48, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 150ms ease, filter 150ms ease;
+}
+
+.btn-walnut-primary:hover:not(:disabled) {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.btn-walnut-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-walnut-primary.small {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+
+.btn-paper-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid rgba(145, 118, 86, 0.3);
+  border-radius: 9px;
+  background: rgba(255, 252, 246, 0.72);
+  color: var(--ink-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.btn-paper-ghost:hover {
+  background: var(--paper-cream);
+  border-color: var(--brass);
+  color: var(--ink-primary);
+}
+
+.btn-paper-ghost.small {
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+
+.btn-paper-ghost.danger {
+  color: #9e4738;
+  border-color: rgba(158, 71, 56, 0.32);
+}
+
+.btn-danger-solid {
+  border: none;
+  border-radius: 7px;
+  padding: 6px 12px;
+  background: #a44a3a;
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-paper-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border: 1px solid rgba(145, 118, 86, 0.28);
+  border-radius: 6px;
+  background: rgba(250, 246, 238, 0.85);
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.btn-paper-mini:hover {
+  border-color: var(--brass);
+  color: var(--ink-primary);
+}
+
+.btn-paper-mini.is-cover {
+  background: rgba(181, 146, 91, 0.2);
+  border-color: var(--brass);
+  color: var(--walnut-deep);
+}
+
+.btn-paper-mini.danger:hover {
+  color: #a44a3a;
+  border-color: #a44a3a;
+}
+
+.btn-paper-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(145, 118, 86, 0.3);
+  background: var(--paper-cream);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-paper-icon:hover {
+  border-color: var(--brass);
+  color: var(--ink-primary);
+}
+
+/* ==========================================================================
+   Bottom Wooden-Rim Timeline Bar & Replay Polaroid (Mockup #1 & #2)
+   ========================================================================== */
+.timeline-dock-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.wooden-timeline-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 18px 8px 12px;
+  min-width: min(440px, 86vw);
+  background: rgba(248, 244, 236, 0.9);
+  backdrop-filter: blur(12px);
+  border: 2px solid rgba(184, 152, 114, 0.56);
+  border-radius: 999px;
+  box-shadow: 0 10px 26px rgba(68, 50, 32, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.timeline-play-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(145, 118, 86, 0.25);
+  background: var(--paper-warm);
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 180ms ease;
+}
+
+.timeline-play-btn:hover,
+.timeline-play-btn.playing {
+  background: var(--walnut-deep);
+  color: #faf6ee;
+  border-color: var(--walnut-deep);
+}
+
+.timeline-slider-track {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 3px;
+}
+
+.brass-timeline-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 3px;
+  margin: 4px 0 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b5925b, #d8c6a6);
+  outline: none;
+  cursor: pointer;
+}
+
+.brass-timeline-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f5e2b8, #b89152 62%, #7a5a2c 100%);
+  border: 1.5px solid #f7f3ea;
+  box-shadow: 0 2px 6px rgba(64, 46, 26, 0.34);
+  cursor: pointer;
+}
+
+.timeline-year-ticks {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2px;
+  line-height: 1;
+  font-size: 10.5px;
+  font-family: Georgia, serif;
+  color: var(--ink-muted);
+}
+
+.timeline-year-ticks span.active {
+  color: var(--walnut-deep);
+  font-weight: 700;
+}
+
+/* Ephemera Upgrade: Vintage Clipped-Corner Luggage Tag / Perforated Train Stub */
+.replay-polaroid-pop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 15px 9px 14px;
+  background: linear-gradient(155deg, #fbf7ee 0%, #f2e9d8 100%);
+  border: 1px solid rgba(154, 128, 96, 0.42);
+  border-radius: 6px;
+  clip-path: polygon(
+    11px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px),
+    calc(100% - 8px) 100%, 11px 100%, 0% calc(100% - 11px), 0% 11px
+  );
+  filter: drop-shadow(0 10px 18px rgba(56, 40, 22, 0.16));
+  cursor: pointer;
+  animation: cardPopIn 240ms ease both;
+  transition: transform 180ms ease;
+}
+
+.replay-polaroid-pop:hover {
+  transform: translateY(-2px);
+}
+
+.luggage-tag-eyelet {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--oak-base);
+  border: 2.5px solid #b5925b;
+  box-shadow: inset 0 1px 2px rgba(48, 34, 18, 0.38), 0 0 0 1px rgba(124, 92, 52, 0.35);
+}
+
+.luggage-tag-perforation {
+  align-self: stretch;
+  width: 0;
+  border-left: 1.5px dashed rgba(154, 128, 96, 0.42);
+  margin: -2px 2px;
+}
+
+.replay-pop-tape {
+  position: absolute;
+  top: -7px;
+  left: 34px;
+  width: 44px;
+  height: 12px;
+}
+
+.replay-pop-img {
+  width: 52px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 2px solid #fdfaf3;
+  box-shadow: 0 2px 6px rgba(58, 42, 24, 0.18);
+  flex-shrink: 0;
+}
+
+.replay-pop-meta {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 2px;
+}
+
+.luggage-tag-kicker {
+  font-family: Georgia, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: var(--brass-deep);
+}
+
+.replay-pop-meta strong {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--ink-primary);
+}
+
+.luggage-tag-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   Ceremonial Territory Illuminated Banner (Game Discovery Restraint)
+   ========================================================================== */
+.territory-banner {
+  pointer-events: none;
+  position: fixed;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 55;
+  text-align: center;
+  padding: 18px 46px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(247, 242, 232, 0.94) 0%,
+    rgba(247, 242, 232, 0.72) 55%,
+    transparent 100%
+  );
+  animation: territoryFade 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes territoryFade {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.96);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(1.02);
+  }
+}
+
+.tb-rule {
+  width: 180px;
+  height: 1px;
+  margin: 0 auto;
+  background: linear-gradient(90deg, transparent, var(--brass), transparent);
+}
+
+.tb-eyebrow {
+  margin-top: 10px;
+  font-family: Georgia, serif;
+  font-size: 10.5px;
+  letter-spacing: 0.28em;
+  color: var(--brass-deep);
+}
+
+.tb-name {
+  margin: 4px 0;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ink-primary);
+}
+
+.tb-coords {
+  margin-bottom: 10px;
+  font-family: Georgia, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
+   Plan A — Gorogoa-Style Shared-Element FLIP Photo Morph & 60fps Desk Slide
+   Pure GPU transform + opacity only. Zero overdraw, zero AI clichés.
+   ========================================================================== */
+.photo-morph-layer {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 62;
+  overflow: hidden;
+}
+
+.photo-morph-flyer {
+  position: fixed;
+  overflow: hidden;
+  will-change: transform, opacity;
+  transform-origin: center center;
+  box-shadow: 0 18px 42px rgba(48, 34, 18, 0.24);
+  background: var(--paper-cream);
+}
+
+.photo-morph-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-morph-blank-paper {
+  width: 100%;
+  height: 100%;
+  background: var(--paper-cream);
+  border: 1px solid rgba(145, 118, 86, 0.32);
+}
+
+/* ==========================================================================
+   Memory Room: Sunlit Wide-Plank Oak Desk × Tactile Desk Slide Choreography
+   ========================================================================== */
+.memory-room-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--oak-base);
+  background-image:
+    radial-gradient(ellipse 68% 64% at 30% 48%, rgba(255, 250, 240, 0.44) 0%, transparent 65%),
+    linear-gradient(148deg, rgba(244, 236, 224, 0.32) 0%, rgba(218, 202, 180, 0.34) 100%),
+    var(--wood-desk-tex);
+  background-size: 100% 100%, 100% 100%, 720px 420px;
+}
+
+/* Remove backdrop-filter stall inside room bars for locked 60fps transitions */
+.memory-room-shell .wood-glass-pill {
+  backdrop-filter: none;
+  background: rgba(249, 245, 238, 0.94);
+}
+
+/* Entering: Map slides left aside, photo flies into place, wood frame gently closes around it,
+   and Traveler's Notebook glides in smoothly from the right edge of the oak desk */
+.memory-room-shell.phase-entering {
+  animation: deskRevealIn 320ms ease both;
+}
+
+.memory-room-shell.phase-entering .photo-frame-face.face-front {
+  will-change: transform, opacity;
+  animation: frameEmbraceIn 420ms 110ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.memory-room-shell.phase-entering .brass-gallery-plaque {
+  animation: softFadeIn 300ms 260ms ease both;
+}
+
+.memory-room-shell.phase-entering .traveler-notebook-wrap {
+  will-change: transform, opacity;
+  animation: notebookSlideIn 480ms 50ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.memory-room-shell.phase-entering .room-top-bar {
+  will-change: transform, opacity;
+  animation: hudGlideDown 380ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.memory-room-shell.phase-entering .room-bottom-dock {
+  will-change: transform, opacity;
+  animation: dockGlideUp 380ms 140ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Exiting: Wood frame releases, Traveler's Notebook slides off right, map glides back */
+.memory-room-shell.phase-exiting {
+  pointer-events: none;
+  animation: deskFadeOut 320ms 30ms ease forwards;
+}
+
+.memory-room-shell.phase-exiting .photo-frame-face.face-front {
+  animation: frameReleaseOut 240ms ease forwards;
+}
+
+.memory-room-shell.phase-exiting .traveler-notebook-wrap {
+  animation: notebookSlideOut 320ms cubic-bezier(0.32, 0, 0.2, 1) forwards;
+}
+
+.memory-room-shell.phase-exiting .room-top-bar,
+.memory-room-shell.phase-exiting .room-bottom-dock,
+.memory-room-shell.phase-exiting .brass-gallery-plaque {
+  animation: softFadeOut 200ms ease forwards;
+}
+
+@keyframes deskRevealIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes deskFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes frameEmbraceIn {
+  from { opacity: 0; transform: scale(1.045); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes frameReleaseOut {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.03); }
+}
+@keyframes notebookSlideIn {
+  from { opacity: 0; transform: translate3d(68px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes notebookSlideOut {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(64px, 0, 0); }
+}
+@keyframes hudGlideDown {
+  from { opacity: 0; transform: translate3d(0, -10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes dockGlideUp {
+  from { opacity: 0; transform: translate3d(-50%, 12px, 0); }
+  to { opacity: 1; transform: translate3d(-50%, 0, 0); }
+}
+@keyframes softFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes softFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.memory-room-shell.is-drag-over::after {
+  content: "松手将照片直接装裱进本站手账";
+  position: absolute;
+  inset: 20px;
+  border: 2px dashed var(--brass);
+  border-radius: 18px;
+  background: rgba(247, 243, 234, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--walnut-deep);
+  z-index: 80;
+}
+
+@keyframes roomSettleIn {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.room-ambient-wash {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 58% 58% at 28% 50%,
+    color-mix(in srgb, var(--room-ambient, #c97b5d) 14%, transparent) 0%,
+    transparent 70%
+  );
+}
+
+.room-top-bar {
+  position: relative;
+  z-index: 12;
+  padding: 16px 24px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pill-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.pill-action-btn:hover {
+  background: rgba(181, 146, 91, 0.16);
+}
+
+.pill-action-btn.accent {
+  background: rgba(124, 91, 66, 0.12);
+  color: var(--walnut-deep);
+  font-weight: 500;
+}
+
+.pill-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(145, 118, 86, 0.28);
+  margin: 0 3px;
+}
+
+.chapter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 44vw;
+  overflow-x: auto;
+}
+
+.chapter-tab {
+  border: none;
+  background: transparent;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.chapter-tab:hover {
+  color: var(--ink-primary);
+}
+
+.chapter-tab.active {
+  background: var(--paper-cream);
+  color: var(--ink-primary);
+  font-weight: 500;
+  box-shadow: 0 2px 6px rgba(68, 50, 32, 0.1);
+}
+
+.add-chapter-btn {
+  color: var(--brass-deep);
+}
+
+.view-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.view-mode-btn.active {
+  background: var(--paper-cream);
+  color: var(--ink-primary);
+  font-weight: 500;
+  box-shadow: 0 2px 6px rgba(68, 50, 32, 0.1);
+}
+
+.chapter-creator-bar {
+  position: relative;
+  z-index: 12;
+  margin: 0 24px 6px;
+  padding: 8px 12px;
+  background: rgba(248, 244, 236, 0.95);
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  box-shadow: var(--shadow-soft);
+}
+
+.chapter-creator-bar input {
+  padding: 5px 9px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  background: #fffdf8;
+  font-size: 12.5px;
+}
+
+.room-main-stage {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  min-height: 0;
+  padding: 10px 28px 86px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   Mode 1: Scrapbook Spread (Left Wood Frame × Right Traveler's Notebook)
+   ========================================================================== */
+.scrapbook-split-layout {
+  width: 100%;
+  max-width: 1320px;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(380px, 1.04fr) minmax(420px, 1.06fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: center;
+}
+
+.scrapbook-left-hero {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-frame-nav-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.frame-arrow-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 8;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(145, 118, 86, 0.28);
+  background: rgba(248, 244, 236, 0.88);
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(64, 46, 28, 0.12);
+}
+
+.frame-arrow-btn.prev {
+  left: -10px;
+}
+
+.frame-arrow-btn.next {
+  right: -10px;
+}
+
+.frame-arrow-btn:hover {
+  background: var(--paper-cream);
+  border-color: var(--brass);
+}
+
+/* Empty frame invitation */
+.empty-frame-invite {
+  width: min(460px, 92%);
+  padding: 20px;
+  background: linear-gradient(135deg, #7c5c43, #5a402e);
+  border-radius: 4px;
+  box-shadow: var(--shadow-elevated);
+  cursor: pointer;
+}
+
+.empty-frame-mat {
+  background: var(--paper-cream);
+  padding: 46px 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  border: 1px dashed rgba(145, 118, 86, 0.36);
+}
+
+.empty-frame-icon {
+  color: var(--brass);
+}
+
+.empty-frame-mat h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+}
+
+.empty-frame-mat p {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
+   Physical 3D Photo Frames (6 Authentic Styles + 180° Flip)
+   ========================================================================== */
+.photo-frame-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 560px;
+}
+
+.photo-frame-3d-shell {
+  width: 100%;
+  perspective: 1400px;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.photo-frame-flipper {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 640ms cubic-bezier(0.26, 0.9, 0.32, 1);
+}
+
+.photo-frame-3d-shell.is-flipped .photo-frame-flipper {
+  transform: rotateY(180deg);
+}
+
+.photo-frame-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.face-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  background: linear-gradient(135deg, #6e513a 0%, #523b29 100%);
+  padding: 16px;
+  border-radius: 4px;
+  box-shadow: var(--shadow-elevated);
+  display: flex;
+}
+
+/* ==========================================================================
+   Authentic 4-Piece 45° Mitered Hardwood Frames (White Oak & Black Walnut)
+   with Directional Organic Grain, Corner Splines, Rabbet Depth & Glazing Glass
+   ========================================================================== */
+.face-front.style-oak,
+.face-front.style-walnut {
+  --moulding-w: 22px;
+  position: relative;
+  padding: var(--moulding-w);
+  border-radius: 2px;
+  background: transparent;
+}
+
+.face-front.style-oak {
+  /* Grounded ambient occlusion shadow + directional morning cast shadow */
+  box-shadow:
+    1px 3px 6px rgba(46, 32, 16, 0.24),
+    12px 26px 50px rgba(48, 34, 18, 0.25),
+    0 2px 4px rgba(46, 32, 16, 0.16);
+}
+
+.face-front.style-walnut {
+  box-shadow:
+    1px 3px 7px rgba(34, 20, 10, 0.34),
+    14px 28px 54px rgba(38, 24, 12, 0.32),
+    0 2px 5px rgba(34, 20, 10, 0.22);
+}
+
+.wood-frame-carpentry {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  border-radius: 2px;
+  overflow: hidden;
+  /* Crisp outer timber chamfer rim */
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 248, 232, 0.36),
+    inset -1px -1px 0 rgba(30, 18, 8, 0.42);
+}
+
+.wood-rail {
+  position: absolute;
+  background-repeat: repeat;
+}
+
+/* Directional timber species assignment: horizontal grain on top/bottom, vertical on left/right */
+.wood-frame-carpentry.species-oak .rail-top,
+.wood-frame-carpentry.species-oak .rail-bottom {
+  background-image: var(--wood-oak-h);
+  background-size: 640px 128px;
+}
+
+.wood-frame-carpentry.species-oak .rail-left,
+.wood-frame-carpentry.species-oak .rail-right {
+  background-image: var(--wood-oak-v);
+  background-size: 128px 640px;
+}
+
+.wood-frame-carpentry.species-walnut .rail-top,
+.wood-frame-carpentry.species-walnut .rail-bottom {
+  background-image: var(--wood-walnut-h);
+  background-size: 640px 128px;
+}
+
+.wood-frame-carpentry.species-walnut .rail-left,
+.wood-frame-carpentry.species-walnut .rail-right {
+  background-image: var(--wood-walnut-v);
+  background-size: 128px 640px;
+}
+
+/* Independent 45° mitered rail geometry + unique wood-slice offsets + directional moulding shading */
+.wood-rail.rail-top {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--moulding-w);
+  background-position: 14% 24%;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--moulding-w)) 100%, var(--moulding-w) 100%);
+}
+.wood-rail.rail-top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 248, 234, 0.28) 0%,
+    rgba(255, 248, 234, 0.08) 16%,
+    rgba(0, 0, 0, 0) 56%,
+    rgba(36, 22, 10, 0.34) 88%,
+    rgba(24, 14, 6, 0.52) 100%
+  );
+}
+
+.wood-rail.rail-bottom {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--moulding-w);
+  background-position: 78% 72%;
+  clip-path: polygon(var(--moulding-w) 0, calc(100% - var(--moulding-w)) 0, 100% 100%, 0 100%);
+}
+.wood-rail.rail-bottom::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 245, 224, 0.24) 0%,
+    rgba(255, 245, 224, 0.04) 18%,
+    rgba(28, 18, 8, 0.14) 68%,
+    rgba(22, 12, 5, 0.36) 100%
+  );
+}
+
+.wood-rail.rail-left {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--moulding-w);
+  background-position: 28% 16%;
+  clip-path: polygon(0 0, 100% var(--moulding-w), 100% calc(100% - var(--moulding-w)), 0 100%);
+}
+.wood-rail.rail-left::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 248, 234, 0.24) 0%,
+    rgba(255, 248, 234, 0.06) 20%,
+    rgba(0, 0, 0, 0) 60%,
+    rgba(32, 20, 10, 0.34) 90%,
+    rgba(22, 12, 6, 0.48) 100%
+  );
+}
+
+.wood-rail.rail-right {
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: var(--moulding-w);
+  background-position: 74% 82%;
+  clip-path: polygon(0 var(--moulding-w), 100% 0, 100% 100%, 0 calc(100% - var(--moulding-w)));
+}
+.wood-rail.rail-right::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 245, 226, 0.2) 0%,
+    rgba(0, 0, 0, 0.05) 22%,
+    rgba(28, 18, 8, 0.18) 72%,
+    rgba(20, 12, 5, 0.36) 100%
+  );
+}
+
+/* Fixed-pixel 45° Miter Corner Seam & Contrasting Corner Spline Caps */
+.wood-miter-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  z-index: 4;
+  pointer-events: none;
+}
+.wood-miter-corner.corner-tl { top: 0; left: 0; }
+.wood-miter-corner.corner-tr { top: 0; right: 0; }
+.wood-miter-corner.corner-bl { bottom: 0; left: 0; }
+.wood-miter-corner.corner-br { bottom: 0; right: 0; }
+
+/* Textured Museum Acid-Free Mat Board + Asymmetric Directional Rabbet Shadow */
+.face-front.style-oak .frame-mat-board,
+.face-front.style-walnut .frame-mat-board {
+  position: relative;
+  z-index: 1;
+  background-color: #f6f2e8;
+  background-image:
+    radial-gradient(rgba(128, 112, 92, 0.04) 1px, transparent 1px),
+    linear-gradient(145deg, #f8f5ec 0%, #f3eee2 100%);
+  background-size: 6px 6px, 100% 100%;
+  padding: 28px;
+  /* Strong directional top-left shadow cast by the deep wood rabbet onto the mat */
+  box-shadow:
+    inset 6px 8px 13px rgba(34, 22, 10, 0.26),
+    inset 1px 2px 3px rgba(34, 22, 10, 0.32),
+    inset -2px -2px 5px rgba(255, 250, 240, 0.55);
+}
+
+/* Crisp 45° White-Core Mat Bevel Cut surrounding the recessed photograph */
+.mat-bevel-cut {
+  position: relative;
+  padding: 3px;
+  background: linear-gradient(
+    135deg,
+    #d6cec0 0%,
+    #e5dfd2 35%,
+    #ffffff 68%,
+    #faf8f2 100%
+  );
+  box-shadow:
+    inset 1.5px 2px 3.5px rgba(48, 34, 20, 0.26),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.mat-plain-cut {
+  position: relative;
+}
+
+/* Real Gallery Glazing Glass spanning mat & photo with subtle diagonal window reflections */
+.frame-glazing-glass {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background-image:
+    linear-gradient(
+      118deg,
+      transparent 16%,
+      rgba(255, 253, 248, 0.05) 26%,
+      rgba(255, 253, 248, 0.16) 31%,
+      rgba(255, 253, 248, 0.04) 37%,
+      transparent 44%,
+      transparent 54%,
+      rgba(255, 253, 248, 0.11) 58%,
+      rgba(255, 253, 248, 0.03) 63%,
+      transparent 70%
+    ),
+    linear-gradient(145deg, rgba(255, 252, 246, 0.08) 0%, transparent 45%, rgba(36, 26, 16, 0.04) 100%);
+  background-size: 160% 160%, 100% 100%;
+  transition: background-position 260ms ease, opacity 240ms ease;
+}
+
+/* Style 3: Instant Polaroid + Washi Tape (宝丽来) */
+.face-front.style-polaroid {
+  position: relative;
+  background: #faf7f0;
+  padding: 16px 16px 14px;
+  border-radius: 3px;
+  box-shadow:
+    0 22px 44px rgba(56, 42, 26, 0.22),
+    0 2px 6px rgba(56, 42, 26, 0.12);
+}
+
+.polaroid-hero-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.6deg);
+  width: 96px;
+  height: 22px;
+  z-index: 4;
+}
+
+.polaroid-hand-footer {
+  margin-top: 14px;
+  padding: 2px 4px 4px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.polaroid-hand-caption {
+  font-family: var(--font-hand);
+  font-size: 16px;
+  color: var(--ink-primary);
+}
+
+.polaroid-hand-date {
+  font-family: Georgia, monospace;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+/* Style 4: 35mm Analog Film Frame (35mm 胶片) */
+.face-front.style-film35 {
+  background: #28231f;
+  padding: 10px 14px;
+  border-radius: 4px;
+  box-shadow: 0 24px 52px rgba(34, 24, 16, 0.34);
+}
+
+.film35-rail {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px;
+  font-family: Georgia, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: #d8a65a;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 12px,
+    rgba(246, 241, 230, 0.14) 12px 22px,
+    transparent 22px 32px
+  );
+}
+
+.face-front.style-film35 .frame-mat-board {
+  background: #1a1613;
+  padding: 8px;
+}
+
+/* Style 5: Postage Stamp Postcard Frame (邮戳明信片) */
+.face-front.style-postcard {
+  background: #f8f4eb;
+  padding: 18px 18px 12px;
+  border-radius: 4px;
+  border: 1px dashed rgba(154, 128, 96, 0.45);
+  box-shadow: 0 20px 44px rgba(56, 42, 26, 0.18);
+}
+
+.postcard-front-footer {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.postcard-front-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.postcard-front-sub {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+/* Style 6: Borderless Floating Acrylic (悬浮画框) */
+.face-front.style-floating {
+  padding: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.frame-photo-aperture {
+  position: relative;
+  width: 100%;
+  max-height: 52vh;
+  overflow: hidden;
+  background: #e5ddd0;
+  box-shadow: inset 0 0 0 1px rgba(68, 52, 34, 0.18);
+}
+
+.frame-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.frame-photo-loading {
+  width: 100%;
+  height: 100%;
+  background: #e9e2d4;
+}
+
+.frame-glass-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  transition: opacity 240ms ease;
+}
+
+/* Brass Museum Plaque below Oak/Walnut frames */
+.brass-gallery-plaque {
+  margin-top: 16px;
+  padding: 5px 15px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #cfb17b 0%, #b39057 52%, #9a7943 100%);
+  color: #2f2316;
+  font-family: Georgia, serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 10px rgba(56, 40, 22, 0.24), inset 0 1px 0 rgba(255, 244, 214, 0.55);
+}
+
+.plaque-dot {
+  opacity: 0.65;
+}
+
+/* Backside Diary Card inside flipped frame */
+.frame-back-paper {
+  flex: 1;
+  background-color: var(--paper-cream);
+  background-image:
+    linear-gradient(var(--paper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-grid) 1px, transparent 1px);
+  background-size: 18px 18px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.frame-back-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.frame-back-stamp {
+  flex: 1;
+}
+
+.frame-back-kicker {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--brass-deep);
+}
+
+.frame-back-caption-input {
+  width: 100%;
+  margin-top: 3px;
+  border: none;
+  border-bottom: 1px dashed rgba(145, 118, 86, 0.4);
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 600;
+  padding: 3px 0;
+  outline: none;
+}
+
+.frame-back-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.back-meta-field {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  background: rgba(255, 253, 248, 0.72);
+  border: 1px solid rgba(145, 118, 86, 0.22);
+  border-radius: 6px;
+  color: var(--ink-muted);
+}
+
+.back-meta-field input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 11.5px;
+  color: var(--ink-primary);
+  outline: none;
+}
+
+.frame-back-story-textarea {
+  flex: 1;
+  min-height: 110px;
+  resize: none;
+  border: none;
+  background: transparent;
+  font-family: var(--font-hand);
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--ink-primary);
+  outline: none;
+}
+
+.frame-back-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(145, 118, 86, 0.3);
+}
+
+.back-exif-line {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.back-footer-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   Right Panel: Authentic Traveler's Notebook (皮面方格手账本 + 黄铜燕尾夹)
+   ========================================================================== */
+.traveler-notebook-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  height: min(68vh, 520px);
+  display: flex;
+  align-items: stretch;
+  margin-right: 24px;
+}
+
+/* Stitched Bookcloth / Leather Chapter Bookmark Tabs along Right Notebook Edge */
+.notebook-bookmark-tabs {
+  position: absolute;
+  top: 26px;
+  right: -28px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nb-bookmark-tab {
+  position: relative;
+  width: 34px;
+  min-height: 62px;
+  padding: 8px 4px 8px 6px;
+  border: none;
+  border-radius: 0 6px 6px 0;
+  color: #f9f4ea;
+  font-family: var(--font-serif);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    3px 4px 10px rgba(48, 32, 18, 0.22),
+    inset 0 1px 0 rgba(255, 245, 226, 0.28),
+    inset -1px -1px 0 rgba(30, 18, 8, 0.24);
+  transform: translateX(-4px);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease, box-shadow 200ms ease;
+}
+
+.nb-bookmark-tab::before {
+  content: "";
+  position: absolute;
+  inset: 3px 3px 3px 0;
+  border-radius: 0 4px 4px 0;
+  border: 1px dashed rgba(255, 246, 230, 0.28);
+  border-left: none;
+  pointer-events: none;
+}
+
+.nb-bookmark-tab:hover {
+  transform: translateX(2px);
+  filter: brightness(1.05);
+}
+
+.nb-bookmark-tab.is-active {
+  transform: translateX(5px);
+  z-index: 4;
+  box-shadow:
+    5px 6px 14px rgba(48, 32, 18, 0.28),
+    inset 0 1px 0 rgba(255, 246, 230, 0.38);
+}
+
+.nb-tab-text {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  line-height: 1;
+}
+
+.tab-walnut {
+  background: linear-gradient(160deg, #866348 0%, #684a34 100%);
+}
+.tab-terracotta {
+  background: linear-gradient(160deg, #bf745a 0%, #9b5842 100%);
+}
+.tab-sage {
+  background: linear-gradient(160deg, #7a937d 0%, #5c7460 100%);
+}
+.tab-indigo {
+  background: linear-gradient(160deg, #6b8297 0%, #516679 100%);
+}
+.tab-ochre {
+  background: linear-gradient(160deg, #c19759 0%, #9d763e 100%);
+}
+
+/* Woven Silk Bookmark Ribbon with Swallowtail Cut hanging from Spine */
+.notebook-silk-ribbon {
+  position: absolute;
+  bottom: -30px;
+  left: calc(50% - 8px);
+  width: 16px;
+  height: 36px;
+  z-index: 1;
+  pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  filter: drop-shadow(0 5px 6px rgba(46, 30, 16, 0.26));
+  transition: background 280ms ease;
+}
+
+.notebook-silk-ribbon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 250, 240, 0.08) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* Restrained 3D Cotton-Paper Leaf Turn Animation inside Notebook Spread */
+.notebook-spread-pages {
+  position: relative;
+  perspective: 1400px;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 2px 1fr;
+  background: var(--paper-cream);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(36, 22, 12, 0.22);
+}
+
+.notebook-turn-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 12;
+  pointer-events: none;
+  background-color: #f8f3e8;
+  background-image:
+    linear-gradient(var(--paper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-grid) 1px, transparent 1px);
+  background-size: 16px 16px;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.notebook-turn-leaf.dir-next {
+  right: 0;
+  transform-origin: left center;
+  box-shadow: -8px 0 22px rgba(68, 48, 28, 0.22);
+  animation: nb-leaf-turn-next 360ms cubic-bezier(0.24, 0.85, 0.32, 1) forwards;
+}
+
+.notebook-turn-leaf.dir-prev {
+  left: 0;
+  transform-origin: right center;
+  box-shadow: 8px 0 22px rgba(68, 48, 28, 0.22);
+  animation: nb-leaf-turn-prev 360ms cubic-bezier(0.24, 0.85, 0.32, 1) forwards;
+}
+
+@keyframes nb-leaf-turn-next {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 0.94;
+  }
+  55% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: rotateY(-172deg);
+    opacity: 0;
+  }
+}
+
+@keyframes nb-leaf-turn-prev {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 0.94;
+  }
+  55% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: rotateY(172deg);
+    opacity: 0;
+  }
+}
+
+/* Tactile directional settle for left hero frame on arrow / wheel / keyboard navigation */
+.hero-frame-motion-slot {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  will-change: transform, opacity;
+}
+
+.hero-frame-motion-slot.step-next {
+  animation: hero-step-from-right 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-frame-motion-slot.step-prev {
+  animation: hero-step-from-left 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hero-step-from-right {
+  0% {
+    opacity: 0.65;
+    transform: translate3d(14px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-step-from-left {
+  0% {
+    opacity: 0.65;
+    transform: translate3d(-14px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Brass Wire Binder Clip (黄铜燕尾夹) */
+.brass-binder-clip {
+  position: absolute;
+  top: -26px;
+  left: 92px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.clip-wire-loop {
+  width: 30px;
+  height: 28px;
+  border: 2.5px solid #c59f5e;
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+  box-shadow: inset 0 1px 0 #f2dca8, 0 2px 4px rgba(68, 50, 30, 0.18);
+}
+
+.clip-body {
+  width: 44px;
+  height: 22px;
+  margin-top: -2px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #dfbe82 0%, #b58d4d 55%, #8f6b35 100%);
+  box-shadow: 0 5px 10px rgba(56, 38, 20, 0.28), inset 0 1px 0 rgba(255, 245, 220, 0.65);
+}
+
+.traveler-notebook-cover {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 224, 190, 0.08), transparent 60%),
+    linear-gradient(145deg, #8b6346 0%, #745036 55%, #5c3e29 100%);
+  box-shadow:
+    0 24px 52px rgba(48, 32, 18, 0.28),
+    inset 0 0 0 1px rgba(255, 228, 198, 0.18),
+    inset 0 0 0 4px rgba(62, 40, 24, 0.25);
+  display: flex;
+}
+
+.notebook-page {
+  padding: 18px 16px 14px;
+  background-color: var(--paper-cream);
+  background-image:
+    linear-gradient(var(--paper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-grid) 1px, transparent 1px);
+  background-size: 16px 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(164, 138, 106, 0.38) transparent;
+}
+
+.notebook-page.page-left {
+  overflow: hidden;
+  padding-bottom: 10px;
+}
+
+.notebook-polaroid-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 3px 16px;
+  margin: -4px -3px 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(164, 138, 106, 0.38) transparent;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    #000 10px,
+    #000 calc(100% - 14px),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    #000 10px,
+    #000 calc(100% - 14px),
+    transparent 100%
+  );
+}
+
+.notebook-polaroid-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.notebook-polaroid-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.notebook-polaroid-scroll::-webkit-scrollbar-thumb {
+  background: rgba(164, 138, 106, 0.38);
+  border-radius: 999px;
+}
+
+.notebook-page::-webkit-scrollbar {
+  width: 4px;
+}
+.notebook-page::-webkit-scrollbar-track {
+  background: transparent;
+}
+.notebook-page::-webkit-scrollbar-thumb {
+  background: rgba(164, 138, 106, 0.38);
+  border-radius: 999px;
+}
+
+.notebook-spine-crease {
+  background: linear-gradient(
+    90deg,
+    rgba(92, 68, 44, 0.22),
+    rgba(92, 68, 44, 0.06),
+    rgba(92, 68, 44, 0.18)
+  );
+  box-shadow: 0 0 14px rgba(72, 52, 32, 0.18);
+}
+
+.notebook-page-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-shrink: 0;
+  margin-bottom: 8px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(145, 118, 86, 0.34);
+}
+
+.nb-city-title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.nb-city-sub {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.scrap-polaroid-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+  padding: 4px 2px 8px;
+}
+
+.scrap-polaroid {
+  position: relative;
+  background: #fdfbf7;
+  padding: 6px 6px 8px;
+  border-radius: 2px;
+  box-shadow: 0 5px 14px rgba(56, 40, 24, 0.15);
+  cursor: pointer;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.scrap-polaroid:hover {
+  transform: rotate(0deg) translateY(-2px) !important;
+  box-shadow: 0 10px 20px rgba(56, 40, 24, 0.22);
+}
+
+.scrap-polaroid.is-active {
+  box-shadow: 0 0 0 2px var(--brass), 0 10px 22px rgba(56, 40, 24, 0.22);
+}
+
+.scrap-polaroid-tape {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 14px;
+  border: none;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.scrap-polaroid-pic {
+  position: relative;
+  aspect-ratio: 4 / 3.4;
+  overflow: hidden;
+  background: #eae2d5;
+}
+
+.scrap-video-badge {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(44, 34, 24, 0.78);
+  color: #faf6ee;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.frame-video-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.video-center-play-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(250, 244, 232, 0.72);
+  background: rgba(54, 40, 28, 0.56);
+  color: #faf6ee;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 3px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(30, 20, 10, 0.35);
+  transition: transform 180ms ease, background 180ms ease;
+}
+
+.video-center-play-btn:hover {
+  transform: translate(-50%, -50%) scale(1.07);
+  background: rgba(92, 66, 48, 0.8);
+}
+
+.video-mini-controls {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(42, 31, 22, 0.72);
+  border: 1px solid rgba(217, 189, 132, 0.38);
+  color: #faf6ee;
+  font-size: 11px;
+}
+
+.video-ctrl-btn {
+  border: none;
+  background: transparent;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.video-ctrl-btn:hover {
+  color: #f0d7a2;
+}
+
+.video-dur-tag {
+  font-family: Georgia, monospace;
+  font-size: 10.5px;
+  opacity: 0.82;
+  padding-left: 3px;
+  border-left: 1px solid rgba(255, 248, 234, 0.25);
+}
+
+.scrap-polaroid-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scrap-polaroid-label {
+  margin-top: 5px;
+  font-family: var(--font-hand);
+  font-size: 11px;
+  line-height: 1.32;
+  color: var(--ink-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.64em;
+}
+
+.scrap-add-card {
+  aspect-ratio: 4 / 3.8;
+  border: 1px dashed rgba(145, 118, 86, 0.42);
+  border-radius: 4px;
+  background: rgba(255, 252, 246, 0.45);
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.scrap-add-card:hover {
+  border-color: var(--brass);
+  color: var(--walnut-deep);
+  background: rgba(255, 252, 246, 0.8);
+}
+
+.notebook-empty-hint {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+}
+
+/* Right Notebook Page: Frosted Vellum Map Pocket + Postmark & Rubber Date Stamp + Wrapping Epigraph */
+.notebook-top-collage {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+/* Cosmos & Lumière inspired Frosted Vellum Archival Sleeve with Semicircular Thumb-Notch */
+.vellum-pocket-wrap {
+  position: relative;
+  width: 112px;
+  height: 128px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  background: linear-gradient(160deg, #efe7d8 0%, #e7dcc8 100%);
+  border: 1px solid rgba(154, 128, 96, 0.32);
+  box-shadow: 0 5px 14px rgba(56, 40, 24, 0.12);
+  padding: 5px 7px 0;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.vellum-pocket-insert {
+  transform: translateY(-2px) rotate(1.8deg);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vellum-pocket-wrap:hover .vellum-pocket-insert {
+  transform: translateY(-10px) rotate(0.4deg);
+}
+
+.vellum-pocket-sleeve {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 54px;
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.vellum-sleeve-lip {
+  width: 100%;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.vellum-sleeve-body {
+  flex: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(249, 245, 236, 0.72) 0%,
+    rgba(245, 239, 226, 0.88) 100%
+  );
+  backdrop-filter: blur(2.6px);
+  border-top: none;
+  box-shadow: inset 0 -1px 0 rgba(255, 252, 245, 0.75);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 7px;
+}
+
+.vellum-sleeve-caption {
+  font-family: Georgia, serif;
+  font-size: 7.5px;
+  letter-spacing: 0.2em;
+  color: rgba(116, 94, 68, 0.72);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.mini-map-clipping {
+  width: 92px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(145, 118, 86, 0.28);
+  box-shadow: 0 4px 10px rgba(56, 40, 24, 0.14);
+}
+
+.mini-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.notebook-stamp-zone {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.perforated-stamp-mount {
+  position: relative;
+  padding: 3px 4px;
+  border-radius: 2px;
+  border: 1px dashed rgba(154, 128, 96, 0.34);
+  background: rgba(252, 248, 240, 0.56);
+}
+
+.vintage-postmark {
+  color: #7d5d3f;
+  transform: rotate(-7deg);
+  display: block;
+}
+
+/* Vintage Rectangular Rubber Date Stamp (multiply ink blend) */
+.rubber-date-stamp {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 8px 4px;
+  border: 1.5px solid rgba(152, 74, 54, 0.68);
+  border-radius: 2px;
+  outline: 1px solid rgba(152, 74, 54, 0.34);
+  outline-offset: -3px;
+  color: rgba(152, 74, 54, 0.84);
+  transform: rotate(-3.5deg);
+  mix-blend-mode: multiply;
+  background: rgba(250, 242, 232, 0.24);
+  user-select: none;
+}
+
+.rubber-stamp-top {
+  font-family: Georgia, serif;
+  font-size: 7px;
+  letter-spacing: 0.18em;
+  opacity: 0.85;
+}
+
+.rubber-stamp-date {
+  font-family: Georgia, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-top: 1px;
+}
+
+.nb-epigraph-box {
+  position: relative;
+  margin-bottom: 10px;
+  padding: 5px 8px 6px 10px;
+  border-left: 2px solid rgba(181, 146, 91, 0.68);
+  border-bottom: 1px dashed rgba(145, 118, 86, 0.32);
+  background: rgba(244, 238, 226, 0.45);
+  border-radius: 0 4px 4px 0;
+}
+
+.nb-signature-input {
+  width: 100%;
+  margin: 0;
+  border: none;
+  background: transparent;
+  font-family: var(--font-hand);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  padding: 0;
+  resize: none;
+  outline: none;
+  overflow-y: auto;
+}
+
+.notebook-journal-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 150px;
+}
+
+.nb-section-label {
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--brass-deep);
+  margin-bottom: 6px;
+}
+
+.nb-journal-textarea {
+  flex: 1;
+  width: 100%;
+  resize: none;
+  border: none;
+  background: transparent;
+  font-family: var(--font-hand);
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--ink-primary);
+  outline: none;
+}
+
+/* ==========================================================================
+   Mode 2: 3D Spatial Corridor & Mode 3: Focus Loupe
+   ========================================================================== */
+.corridor-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1400px;
+  overflow: hidden;
+}
+
+.corridor-track {
+  position: relative;
+  width: 540px;
+  height: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+
+.corridor-card {
+  position: absolute;
+  width: 480px;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
+  cursor: pointer;
+}
+
+.corridor-card.is-center {
+  cursor: default;
+}
+
+.loupe-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.loupe-canvas-wrap {
+  transition: transform 180ms ease;
+  display: flex;
+  justify-content: center;
+  width: min(620px, 84vw);
+}
+
+.loupe-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(248, 244, 236, 0.92);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 6px 18px rgba(64, 46, 28, 0.1);
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.loupe-zoom-label {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  min-width: 66px;
+}
+
+.loupe-brass-range {
+  width: 148px;
+  margin: 0;
+}
+
+/* ==========================================================================
+   Bottom Floating Oak-Glass Frame Switcher Dock (Mockup #4)
+   ========================================================================== */
+.room-bottom-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  max-width: 96vw;
+  z-index: 45;
+}
+
+.dock-pill {
+  padding: 6px 12px;
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dock-pill::-webkit-scrollbar {
+  display: none;
+}
+
+.frame-swatch-list {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.frame-swatch-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.frame-swatch-btn:hover {
+  background: rgba(181, 146, 91, 0.12);
+}
+
+.frame-swatch-btn.active {
+  background: var(--paper-cream);
+  border-color: rgba(181, 146, 91, 0.52);
+  box-shadow: 0 2px 8px rgba(68, 50, 32, 0.1);
+}
+
+.swatch-mini-icon {
+  width: 24px;
+  height: 18px;
+  border-radius: 2px;
+  display: block;
+}
+
+.swatch-mini-icon.icon-oak {
+  background: #f6f2e8;
+  border: 3px solid #ba966d;
+}
+.swatch-mini-icon.icon-walnut {
+  background: #f6f2e8;
+  border: 3px solid #5c4230;
+}
+.swatch-mini-icon.icon-polaroid {
+  background: #fdfbf6;
+  border: 2px solid #d5cab8;
+  border-bottom-width: 6px;
+}
+.swatch-mini-icon.icon-film35 {
+  background: #484038;
+  border: 2px solid #26211d;
+  border-top-style: dashed;
+  border-bottom-style: dashed;
+}
+.swatch-mini-icon.icon-postcard {
+  background: #f7f2e6;
+  border: 1.5px dashed #a88d68;
+}
+.swatch-mini-icon.icon-floating {
+  background: linear-gradient(135deg, #c97b5d, #d2a85e);
+  box-shadow: 0 3px 6px rgba(181, 120, 82, 0.45);
+}
+
+.swatch-label {
+  font-size: 10.5px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.dock-flip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1px solid rgba(145, 118, 86, 0.28);
+  border-radius: 999px;
+  background: var(--paper-cream);
+  color: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.dock-flip-btn.active {
+  background: var(--walnut-deep);
+  border-color: var(--walnut-deep);
+  color: #faf6ee;
+}
+
+.dock-export-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(145, 118, 86, 0.26);
+  background: transparent;
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.dock-export-btn:hover {
+  background: rgba(181, 146, 91, 0.16);
+  color: var(--ink-primary);
+}
+
+/* ==========================================================================
+   Paper Modals (Settings, Photo Importer, Search Compass) & Passport Drawer
+   ========================================================================== */
+.modal-backdrop,
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(46, 34, 22, 0.36);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-backdrop.light {
+  align-items: flex-start;
+  padding-top: 12vh;
+}
+
+.drawer-backdrop {
+  justify-content: flex-end;
+  padding: 0;
+}
+
+.paper-modal {
+  position: relative;
+  width: min(660px, 94vw);
+  max-height: 86vh;
+  background: var(--paper-cream);
+  border: 1px solid rgba(145, 118, 86, 0.34);
+  border-radius: 14px;
+  box-shadow: var(--shadow-elevated);
+  display: flex;
+  flex-direction: column;
+  animation: cardPopIn 220ms ease both;
+}
+
+.modal-top-tape {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%) rotate(1deg);
+  width: 86px;
+}
+
+.paper-modal-header {
+  padding: 20px 24px 14px;
+  border-bottom: 1px dashed rgba(145, 118, 86, 0.3);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.modal-kicker {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--brass-deep);
+}
+
+.paper-modal-header h2 {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.icon-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.icon-close-btn:hover {
+  background: rgba(145, 118, 86, 0.14);
+  color: var(--ink-primary);
+}
+
+.paper-modal-body {
+  padding: 18px 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.paper-modal-footer {
+  padding: 14px 24px;
+  border-top: 1px dashed rgba(145, 118, 86, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-footer-hint {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.modal-footer-btns {
+  display: flex;
+  gap: 8px;
+}
+
+/* Settings Cards */
+.settings-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settings-card {
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: rgba(255, 253, 248, 0.68);
+  border: 1px solid rgba(145, 118, 86, 0.22);
+}
+
+.highlight-import-card {
+  background: linear-gradient(135deg, rgba(244, 234, 218, 0.92), rgba(250, 246, 238, 0.95));
+  border-color: rgba(181, 146, 91, 0.45);
+}
+
+.settings-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.settings-card-head h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 16px;
+}
+
+.settings-card-head p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.settings-group-title {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  color: var(--walnut-deep);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-top: 1px dashed rgba(145, 118, 86, 0.18);
+}
+
+.settings-row:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.settings-row-label {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.settings-row-sub {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.toggle-wood-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(145, 118, 86, 0.3);
+  background: var(--paper-warm);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.toggle-wood-btn.on {
+  background: var(--walnut-deep);
+  border-color: var(--walnut-deep);
+  color: #faf6ee;
+}
+
+.seg-mini-group {
+  display: inline-flex;
+  gap: 4px;
+  background: rgba(232, 224, 210, 0.65);
+  padding: 3px;
+  border-radius: 8px;
+}
+
+.seg-mini-btn {
+  border: none;
+  background: transparent;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.seg-mini-btn.active {
+  background: var(--paper-cream);
+  color: var(--ink-primary);
+  font-weight: 500;
+  box-shadow: 0 1px 4px rgba(68, 50, 32, 0.1);
+}
+
+.paper-select,
+.paper-input {
+  padding: 6px 10px;
+  border: 1px solid rgba(145, 118, 86, 0.32);
+  border-radius: 7px;
+  background: #fffdf8;
+  font-size: 12.5px;
+  color: var(--ink-primary);
+  outline: none;
+}
+
+.paper-input.compact {
+  width: 128px;
+}
+
+.settings-storage-summary {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+}
+
+.settings-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.btn-paper-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  text-align: left;
+  border-radius: 9px;
+  border: 1px solid rgba(145, 118, 86, 0.28);
+  background: var(--paper-cream);
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.btn-paper-card:hover:not(:disabled) {
+  border-color: var(--brass);
+  background: #fffdf8;
+}
+
+.btn-paper-card strong {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-primary);
+}
+
+.btn-paper-card span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.settings-reset-btns,
+.confirm-inline-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Photo Importer Modal */
+.import-dropzone {
+  padding: 20px;
+  border: 1.5px dashed rgba(181, 146, 91, 0.6);
+  border-radius: 10px;
+  background: rgba(255, 253, 248, 0.72);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  color: var(--walnut-deep);
+}
+
+.import-dropzone:hover {
+  background: #fffdf8;
+  border-color: var(--walnut-deep);
+}
+
+.import-dropzone p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.import-batch-bar {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(235, 227, 212, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.import-batch-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  flex-wrap: wrap;
+}
+
+.import-status-note {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--brass-deep);
+}
+
+.import-preview-list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.import-item-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 253, 248, 0.85);
+  border: 1px solid rgba(145, 118, 86, 0.22);
+}
+
+.import-item-row.is-muted {
+  opacity: 0.55;
+}
+
+.import-check-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1px solid rgba(145, 118, 86, 0.45);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.import-check-btn.checked {
+  background: var(--walnut-deep);
+  border-color: var(--walnut-deep);
+  color: #faf6ee;
+}
+
+.import-item-thumb {
+  width: 46px;
+  height: 38px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.import-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.import-item-name {
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.import-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.exif-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.exif-badge.matched {
+  background: rgba(125, 155, 126, 0.18);
+  color: #3e6041;
+}
+
+.exif-badge.manual {
+  background: rgba(181, 146, 91, 0.16);
+  color: var(--brass-deep);
+}
+
+.exif-date {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.item-region-select {
+  max-width: 175px;
+}
+
+/* Search Compass Dialog */
+.search-compass-box {
+  width: min(560px, 92vw);
+  background: var(--paper-cream);
+  border: 1px solid rgba(145, 118, 86, 0.36);
+  border-radius: 14px;
+  box-shadow: var(--shadow-elevated);
+  overflow: hidden;
+  animation: cardPopIn 180ms ease both;
+}
+
+.search-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px dashed rgba(145, 118, 86, 0.28);
+}
+
+.search-lead-icon {
+  color: var(--brass-deep);
+}
+
+.search-input-row input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  outline: none;
+}
+
+.search-results-list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.search-empty {
+  padding: 26px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.search-result-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.search-result-item.is-focused {
+  background: rgba(181, 146, 91, 0.14);
+}
+
+.search-res-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.res-icon {
+  color: var(--ink-muted);
+}
+
+.res-icon.lit {
+  color: var(--brass-deep);
+}
+
+.search-res-title {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 13.5px;
+}
+
+.search-res-title span {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.search-res-sub {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.search-res-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.res-status-tag {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(181, 146, 91, 0.16);
+  color: var(--walnut-deep);
+}
+
+/* Passport Stampbook Drawer */
+.passport-drawer {
+  position: relative;
+  width: min(460px, 92vw);
+  height: 100%;
+  background: var(--paper-cream);
+  box-shadow: -16px 0 42px rgba(48, 32, 18, 0.24);
+  display: flex;
+  flex-direction: column;
+  padding-left: 10px;
+  animation: slideLeftIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes slideLeftIn {
+  from { transform: translateX(40px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.passport-leather-edge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  background: linear-gradient(180deg, #7d583c, #5b3e28);
+}
+
+.passport-header {
+  padding: 22px 22px 14px;
+  border-bottom: 1px dashed rgba(145, 118, 86, 0.3);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.passport-header h2 {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 19px;
+}
+
+.passport-body {
+  padding: 18px 22px 26px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.passport-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.passport-stat-cell {
+  padding: 12px 10px;
+  border-radius: 9px;
+  background: rgba(255, 253, 248, 0.78);
+  border: 1px solid rgba(145, 118, 86, 0.22);
+  text-align: center;
+}
+
+.stat-icon {
+  color: var(--brass-deep);
+}
+
+.stat-val {
+  margin-top: 4px;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.stat-val small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.stat-label {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+
+.passport-section h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  color: var(--walnut-deep);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.section-inline-icon {
+  color: var(--brass-deep);
+  flex-shrink: 0;
+}
+
+/* Stripe Press inspired Cloth-Bound Journey Book Spines Shelf */
+.passport-spine-stage {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px 10px 10px 8px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(235, 226, 211, 0.56) 0%, rgba(226, 215, 198, 0.44) 100%);
+  border: 1px solid rgba(145, 118, 86, 0.22);
+  box-shadow: inset 0 2px 8px rgba(72, 54, 36, 0.08);
+}
+
+.spine-tick-ruler {
+  width: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  padding: 6px 0;
+  flex-shrink: 0;
+}
+
+.spine-ruler-tick {
+  width: 6px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: rgba(145, 118, 86, 0.42);
+  transition: width 180ms ease, background 180ms ease;
+}
+
+.spine-ruler-tick.is-active {
+  width: 10px;
+  height: 2px;
+  background: var(--brass-deep);
+}
+
+.passport-spine-shelf {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  perspective: 900px;
+}
+
+.journey-book-spine {
+  position: relative;
+  width: 100%;
+  border: none;
+  border-radius: 5px 7px 7px 5px;
+  padding: 10px 14px 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--spine-foil, #f0dbb0);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    0 4px 10px rgba(48, 32, 18, 0.18),
+    inset 0 1px 0 rgba(255, 248, 232, 0.22),
+    inset 0 -2px 0 rgba(24, 14, 6, 0.28),
+    inset 8px 0 12px rgba(24, 14, 6, 0.18);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, filter 180ms ease;
+}
+
+/* Tactile bookcloth woven grain & stitched head/tail foil bands */
+.journey-book-spine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 250, 240, 0.04) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(20, 12, 6, 0.04) 0 1px, transparent 1px 4px);
+}
+
+.journey-book-spine::after {
+  content: "";
+  position: absolute;
+  left: 62px;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: var(--spine-band, rgba(240, 219, 176, 0.32));
+  pointer-events: none;
+}
+
+.journey-book-spine:hover,
+.journey-book-spine.is-pulled {
+  transform: translateX(7px) scale(1.01);
+  filter: brightness(1.05);
+  box-shadow:
+    -4px 8px 18px rgba(46, 30, 16, 0.26),
+    inset 0 1px 0 rgba(255, 248, 232, 0.32),
+    inset 0 -2px 0 rgba(24, 14, 6, 0.3);
+}
+
+.spine-vol-num {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  flex-shrink: 0;
+  font-family: Georgia, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  opacity: 0.85;
+}
+
+.spine-title-group {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.spine-name {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #fbf5e8;
+  white-space: nowrap;
+}
+
+.spine-sub {
+  font-size: 10.5px;
+  opacity: 0.72;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spine-meta-right {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.spine-date {
+  font-family: Georgia, monospace;
+  font-size: 10.5px;
+  opacity: 0.8;
+}
+
+.spine-count {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 248, 234, 0.14);
+  border: 1px solid rgba(255, 248, 234, 0.2);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.spine-arrow {
+  opacity: 0.6;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.journey-book-spine:hover .spine-arrow {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+/* Perforated Postage Stamp Visa Ledger */
+.visa-ledger-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 10px;
+  padding: 6px 2px;
+}
+
+.visa-perforated-stamp {
+  position: relative;
+  padding: 6px;
+  border: none;
+  border-radius: 1px;
+  background:
+    radial-gradient(circle at 5px 0, var(--paper-cream) 2.6px, transparent 2.9px) top left / 10px 5px repeat-x,
+    radial-gradient(circle at 5px 5px, var(--paper-cream) 2.6px, transparent 2.9px) bottom left / 10px 5px repeat-x,
+    radial-gradient(circle at 0 5px, var(--paper-cream) 2.6px, transparent 2.9px) top left / 5px 10px repeat-y,
+    radial-gradient(circle at 5px 5px, var(--paper-cream) 2.6px, transparent 2.9px) top right / 5px 10px repeat-y,
+    linear-gradient(180deg, #fffdf8 0%, #f5eedf 100%);
+  box-shadow: 0 4px 12px rgba(60, 44, 28, 0.13);
+  transform: rotate(var(--stamp-tilt, 0deg));
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+}
+
+.visa-perforated-stamp:hover {
+  transform: rotate(0deg) translateY(-3px);
+  box-shadow: 0 9px 18px rgba(60, 44, 28, 0.2);
+}
+
+.visa-stamp-inner {
+  width: 100%;
+  padding: 7px 4px 8px;
+  border: 1px dashed rgba(154, 128, 96, 0.42);
+  background: rgba(255, 253, 247, 0.64);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.visa-stamp-serial {
+  font-family: Georgia, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  color: var(--brass-deep);
+  opacity: 0.85;
+}
+
+.passport-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.passport-section-head h3 {
+  margin: 0;
+}
+
+.passport-section-head span {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.extremes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.extreme-pill {
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(145, 118, 86, 0.24);
+  background: rgba(255, 253, 248, 0.72);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.extreme-pill:hover {
+  border-color: var(--brass);
+}
+
+.extreme-dir {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.extreme-pill strong {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+}
+
+.extreme-coord {
+  font-family: Georgia, monospace;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.stamp-collection-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.stamp-book-tile {
+  padding: 10px 6px;
+  border-radius: 8px;
+  border: 1px dashed rgba(145, 118, 86, 0.3);
+  background: rgba(255, 253, 248, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.stamp-book-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--brass);
+}
+
+.stamp-tile-name {
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.stamp-tile-sub {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.passport-empty {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+/* Global Drop Veil & Warm Toast */
+.global-drop-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  background: rgba(235, 226, 212, 0.84);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.global-drop-card {
+  padding: 36px 48px;
+  border-radius: 16px;
+  border: 2px dashed var(--brass);
+  background: var(--paper-cream);
+  text-align: center;
+  color: var(--walnut-deep);
+  box-shadow: var(--shadow-elevated);
+}
+
+.global-drop-card h3 {
+  margin: 10px 0 6px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+}
+
+.global-drop-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.atlas-toast {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(58, 44, 32, 0.92);
+  color: #faf6ee;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 26px rgba(48, 34, 20, 0.24);
+  animation: cardPopIn 200ms ease both;
+}
+
+.atlas-toast.tone-success {
+  background: rgba(68, 92, 70, 0.94);
+}
+
+.atlas-toast.tone-warn {
+  background: rgba(148, 74, 58, 0.95);
+}
+
+/* Responsive safeguard for narrower desktop windows */
+@media (max-width: 1024px) {
+  .scrapbook-split-layout {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+    padding-bottom: 24px;
+  }
+  .traveler-notebook-wrap {
+    max-width: 100%;
+    height: 440px;
+  }
+  .settings-action-grid {
+    grid-template-columns: 1fr;
+  }
+}

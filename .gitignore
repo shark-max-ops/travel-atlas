@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Production build & TypeScript incremental cache
+dist/
+*.tsbuildinfo
+
+# Personal travel photos, videos, and built-in personal archive preset
+# (Offline vector geo maps in public/geo/ ARE tracked so the app runs out of the box)
+public/memories/
+
+# Personal exported atlas archives
+*.atlas.zip
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
