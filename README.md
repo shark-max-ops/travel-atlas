@@ -1,5 +1,9 @@
 # 旅迹 · ATLAS
 
+<p align="center">
+  <strong>简体中文</strong> · <a href="./README.en.md">English</a>
+</p>
+
 > 一张铺在日光原木书桌上的私人旅行图鉴——融合 **3D 纸质地球仪**、**中国 370 城水彩详图**、**博物馆级实体装裱相框**、**旅者方格手账本** 与 **布面装订旅者护照**。纯本地离线存储，零服务器依赖。
 
 ![3D 纸质世界地球仪](docs/screenshots/01-world-globe.png)
