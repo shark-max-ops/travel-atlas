@@ -2,6 +2,7 @@ import * as d3Geo from 'd3-geo';
 import type { RegionRecord } from '../types/atlas';
 import { pickRegionWatercolor } from '../types/atlas';
 import type { LoadedGeoData, RegionFeature } from './geoLoader';
+import { buildChinaReliefCanvas } from './terrainRelief';
 
 export interface ChinaMapStateInput {
   regions: Record<string, RegionRecord>;
@@ -48,6 +49,7 @@ export class ChinaMap2D {
   private pickCanvas: HTMLCanvasElement;
   private pickCtx: CanvasRenderingContext2D;
   private paperPattern: CanvasPattern | null = null;
+  private reliefCanvas: HTMLCanvasElement | null = null;
 
   private width = 960;
   private height = 640;
@@ -245,6 +247,12 @@ export class ChinaMap2D {
 
     this.cachedProvinces = this.geo.chinaProvinces.map((f) => new Path2D(pathGen(f) || ''));
     this.cachedInsetTenDash = this.geo.chinaTenDash.map((f) => new Path2D(insetPathGen(f) || ''));
+    this.reliefCanvas = buildChinaReliefCanvas(
+      this.width,
+      this.height,
+      this.mainProj,
+      this.geo.chinaProvinces
+    );
   }
 
   private renderPickingBuffer(): void {
@@ -513,18 +521,44 @@ export class ChinaMap2D {
     ctx.translate(this.tx, this.ty);
     ctx.scale(this.scale, this.scale);
 
-    // 1. Soft grounded paper cutout silhouette on the sunlit oak desk (fast offset drop shadow without heavy per-frame blur)
+    // 1. Engraved coastal water-lining & multi-layer embossed paper-cutout drop shadow on sunlit oak desk
     ctx.save();
-    ctx.translate(0, 4 / this.scale);
-    ctx.fillStyle = 'rgba(72, 54, 36, 0.13)';
-    for (const pPath of this.cachedProvinces) {
-      ctx.fill(pPath);
-    }
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(148, 124, 94, 0.09)';
+    ctx.lineWidth = 14 / this.scale;
+    for (const pPath of this.cachedProvinces) ctx.stroke(pPath);
+    ctx.strokeStyle = 'rgba(136, 112, 82, 0.14)';
+    ctx.lineWidth = 6 / this.scale;
+    for (const pPath of this.cachedProvinces) ctx.stroke(pPath);
     ctx.restore();
 
-    // 2. City polygons (unexplored cream cotton-paper vs botanical watercolor wash)
+    // 3-tier grounded studio shadow (top-left sunlight casting soft shadow to bottom-right)
+    const shadowTiers: Array<{ dx: number; dy: number; fill: string }> = [
+      { dx: 3.4, dy: 8.2, fill: 'rgba(68, 50, 32, 0.055)' },
+      { dx: 1.8, dy: 4.8, fill: 'rgba(68, 50, 32, 0.09)' },
+      { dx: 0.7, dy: 2.1, fill: 'rgba(62, 45, 28, 0.12)' },
+    ];
+    for (const tier of shadowTiers) {
+      ctx.save();
+      ctx.translate(tier.dx / this.scale, tier.dy / this.scale);
+      ctx.fillStyle = tier.fill;
+      for (const pPath of this.cachedProvinces) ctx.fill(pPath);
+      ctx.restore();
+    }
+
+    // Subtle sunlit top-left deckle paper bevel catchlight
+    ctx.save();
+    ctx.translate(-0.85 / this.scale, -0.85 / this.scale);
+    ctx.fillStyle = 'rgba(255, 252, 245, 0.65)';
+    for (const pPath of this.cachedProvinces) ctx.fill(pPath);
+    ctx.restore();
+
+    // 2. City polygons (unexplored cream cotton-paper vs layered botanical watercolor wash)
     const litChrono: Array<{ city: CachedCity; rec: RegionRecord }> = [];
     const wishCities: CachedCity[] = [];
+    let hoveredCityObj: CachedCity | null = null;
+    let selectedCityObj: CachedCity | null = null;
 
     for (const c of this.cachedCities) {
       const id = c.feature.properties.id;
@@ -535,6 +569,8 @@ export class ChinaMap2D {
       const isTransit = activeRec?.status === 'transit';
       const isHover = id === hoveredId;
       const isSel = id === selectedId;
+      if (isHover) hoveredCityObj = c;
+      if (isSel) selectedCityObj = c;
 
       if (isLit && activeRec) {
         const tint = activeRec.tintColor || pickRegionWatercolor(id);
@@ -542,12 +578,12 @@ export class ChinaMap2D {
         ctx.fillStyle = '#F6F1E6';
         ctx.fill(c.path);
         ctx.fillStyle = tint;
-        ctx.globalAlpha = isHover || isSel ? 0.62 : activeRec.status === 'home' ? 0.54 : 0.44;
+        ctx.globalAlpha = isHover || isSel ? 0.64 : activeRec.status === 'home' ? 0.56 : 0.46;
         ctx.fill(c.path);
-        // Subtle inner watercolor pigment edge
+        // Inner watercolor pigment pooling rim
         ctx.strokeStyle = tint;
-        ctx.globalAlpha = 0.72;
-        ctx.lineWidth = 1.25 / this.scale;
+        ctx.globalAlpha = 0.78;
+        ctx.lineWidth = 1.45 / this.scale;
         ctx.stroke(c.path);
         ctx.restore();
         litChrono.push({ city: c, rec: activeRec });
@@ -568,16 +604,24 @@ export class ChinaMap2D {
         isSel
           ? '#8E6232'
           : isHover
-          ? 'rgba(138, 102, 58, 0.72)'
-          : 'rgba(148, 130, 106, 0.34)';
-      ctx.lineWidth = (isSel ? 1.7 : isHover ? 1.15 : 0.6) / this.scale;
+          ? 'rgba(138, 102, 58, 0.76)'
+          : 'rgba(148, 130, 106, 0.32)';
+      ctx.lineWidth = (isSel ? 1.7 : isHover ? 1.2 : 0.58) / this.scale;
       ctx.stroke(c.path);
     }
 
-    // 3. Subtle cotton-paper fiber texture pass clipped to provinces
+    // 3. Cached Swiss-style warm topographic shaded relief + cotton-paper fiber weave
+    if (this.reliefCanvas) {
+      ctx.save();
+      ctx.globalAlpha = 0.76;
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(this.reliefCanvas, 0, 0, this.width, this.height);
+      ctx.restore();
+    }
+
     if (this.paperPattern) {
       ctx.save();
-      ctx.globalAlpha = 0.65;
+      ctx.globalAlpha = 0.68;
       ctx.fillStyle = this.paperPattern;
       for (const pPath of this.cachedProvinces) {
         ctx.fill(pPath);
@@ -585,12 +629,35 @@ export class ChinaMap2D {
       ctx.restore();
     }
 
-    // 4. Refined darker sepia provincial outlines above city borders
-    ctx.strokeStyle = 'rgba(104, 83, 60, 0.64)';
-    ctx.lineWidth = 1.12 / this.scale;
+    // 4. Two-pass engraved provincial outlines (delicate ivory breathing halo + crisp walnut ink)
+    ctx.save();
     ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255, 250, 240, 0.55)';
+    ctx.lineWidth = 2.15 / this.scale;
     for (const pPath of this.cachedProvinces) {
       ctx.stroke(pPath);
+    }
+    ctx.strokeStyle = 'rgba(98, 76, 54, 0.72)';
+    ctx.lineWidth = 1.18 / this.scale;
+    for (const pPath of this.cachedProvinces) {
+      ctx.stroke(pPath);
+    }
+    ctx.restore();
+
+    // Crisp elevated double-stroke highlight on hovered / selected city
+    for (const target of [hoveredCityObj, selectedCityObj]) {
+      if (!target) continue;
+      const isSel = target === selectedCityObj;
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(255, 250, 240, 0.85)';
+      ctx.lineWidth = (isSel ? 3.2 : 2.5) / this.scale;
+      ctx.stroke(target.path);
+      ctx.strokeStyle = isSel ? '#8E6232' : 'rgba(154, 113, 58, 0.9)';
+      ctx.lineWidth = (isSel ? 1.85 : 1.35) / this.scale;
+      ctx.stroke(target.path);
+      ctx.restore();
     }
 
     // 5. Watercolor ink-bloom ripple animation for newly lit cities
@@ -757,11 +824,15 @@ export class ChinaMap2D {
     const { regions } = this.state;
 
     ctx.save();
-    // Paper card shadow & border
-    ctx.shadowColor = 'rgba(72, 54, 36, 0.14)';
-    ctx.shadowBlur = 10;
-    ctx.shadowOffsetY = 3;
-    ctx.fillStyle = '#F6F1E6';
+    // Paper card shadow & warm bathymetry wash
+    ctx.shadowColor = 'rgba(72, 54, 36, 0.16)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetX = 1.5;
+    ctx.shadowOffsetY = 4;
+    const insetBg = ctx.createLinearGradient(x, y, x, y + h);
+    insetBg.addColorStop(0, '#F7F2E7');
+    insetBg.addColorStop(1, '#EFE7D8');
+    ctx.fillStyle = insetBg;
     ctx.fillRect(x, y, w, h);
     ctx.restore();
 
@@ -769,6 +840,22 @@ export class ChinaMap2D {
     ctx.beginPath();
     ctx.rect(x, y, w, h);
     ctx.clip();
+
+    // Subtle engraved graticule lines inside South China Sea inset
+    ctx.strokeStyle = 'rgba(150, 130, 104, 0.18)';
+    ctx.lineWidth = 0.6;
+    for (let gx = x + w * 0.33; gx < x + w; gx += w * 0.33) {
+      ctx.beginPath();
+      ctx.moveTo(gx, y);
+      ctx.lineTo(gx, y + h);
+      ctx.stroke();
+    }
+    for (let gy = y + h * 0.25; gy < y + h; gy += h * 0.25) {
+      ctx.beginPath();
+      ctx.moveTo(x, gy);
+      ctx.lineTo(x + w, gy);
+      ctx.stroke();
+    }
 
     // Inset land & islands
     for (const ic of this.cachedInsetCities) {
@@ -778,8 +865,8 @@ export class ChinaMap2D {
       ctx.globalAlpha = isLit ? 0.55 : 1;
       ctx.fill(ic.path);
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = 'rgba(115, 95, 72, 0.55)';
-      ctx.lineWidth = 0.7;
+      ctx.strokeStyle = 'rgba(115, 95, 72, 0.58)';
+      ctx.lineWidth = 0.72;
       ctx.stroke(ic.path);
     }
 
@@ -805,19 +892,22 @@ export class ChinaMap2D {
 
     ctx.restore();
 
-    // Inset hairline border & caption badge
+    // Museum atlas double hairline border & caption badge
     ctx.save();
-    ctx.strokeStyle = 'rgba(122, 100, 74, 0.65)';
+    ctx.strokeStyle = 'rgba(114, 92, 66, 0.68)';
     ctx.lineWidth = 1;
     ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    ctx.strokeStyle = 'rgba(148, 126, 98, 0.34)';
+    ctx.lineWidth = 0.65;
+    ctx.strokeRect(x + 3.5, y + 3.5, w - 7, h - 7);
 
-    ctx.fillStyle = 'rgba(246, 241, 230, 0.92)';
-    ctx.fillRect(x + w - 54, y + h - 18, 50, 15);
+    ctx.fillStyle = 'rgba(246, 241, 230, 0.94)';
+    ctx.fillRect(x + w - 55, y + h - 19, 50, 14);
     ctx.font = '500 10px "Noto Serif SC", "Microsoft YaHei", sans-serif';
     ctx.fillStyle = '#5F4E3C';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('南海诸岛', x + w - 29, y + h - 10.5);
+    ctx.fillText('南海诸岛', x + w - 30, y + h - 11.5);
     ctx.restore();
   }
 

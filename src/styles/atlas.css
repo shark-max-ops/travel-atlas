@@ -342,18 +342,19 @@ textarea {
   pointer-events: none;
   position: absolute;
   left: 50%;
-  top: 54%;
-  width: min(56vh, 520px);
-  height: min(56vh, 520px);
-  transform: translate(-48%, -44%);
+  top: 53.5%;
+  width: min(64vh, 580px);
+  height: min(64vh, 580px);
+  transform: translate(-45%, -45%);
   border-radius: 50%;
   background: radial-gradient(
-    circle,
-    rgba(78, 58, 38, 0.22) 0%,
-    rgba(78, 58, 38, 0.1) 48%,
-    transparent 72%
+    circle at 46% 46%,
+    rgba(64, 46, 28, 0.28) 0%,
+    rgba(74, 54, 34, 0.16) 44%,
+    rgba(88, 66, 44, 0.06) 62%,
+    transparent 76%
   );
-  filter: blur(16px);
+  filter: blur(20px);
   z-index: 1;
 }
 

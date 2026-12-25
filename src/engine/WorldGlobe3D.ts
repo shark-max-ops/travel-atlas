@@ -3,9 +3,12 @@ import * as d3Geo from 'd3-geo';
 import type { RegionRecord } from '../types/atlas';
 import { pickRegionWatercolor } from '../types/atlas';
 import { findWorldCountryAt, type LoadedGeoData } from './geoLoader';
+import { buildWorldReliefMaps, type WorldReliefMaps } from './terrainRelief';
 
-const TEX_W = 2048;
-const TEX_H = 1024;
+const TEX_W = 4096;
+const TEX_H = 2048;
+const HOVER_TEX_W = 1024;
+const HOVER_TEX_H = 512;
 
 export interface GlobeStateInput {
   regions: Record<string, RegionRecord>;
@@ -56,14 +59,23 @@ export class WorldGlobe3D {
   private camera: THREE.PerspectiveCamera;
   private globeGroup: THREE.Group;
   private sphereMesh: THREE.Mesh;
+  private hoverSphereMesh: THREE.Mesh;
   private pinsGroup: THREE.Group;
   private arcsGroup: THREE.Group;
+  private litBorderLines: THREE.LineSegments | null = null;
   private hoverOutlineLine: THREE.LineSegments | null = null;
   private sparkMeshes: Array<{ mesh: THREE.Mesh; curve: THREE.QuadraticBezierCurve3; phase: number; speed: number }> = [];
 
   private texCanvas: HTMLCanvasElement;
   private texCtx: CanvasRenderingContext2D;
   private texture: THREE.CanvasTexture;
+  private bumpTexture: THREE.CanvasTexture;
+  private roughnessTexture: THREE.CanvasTexture;
+  private reliefMaps: WorldReliefMaps;
+  private hoverCanvas: HTMLCanvasElement;
+  private hoverCtx: CanvasRenderingContext2D;
+  private hoverTexture: THREE.CanvasTexture;
+  private hoverPath: d3Geo.GeoPath;
   private paperNoisePattern: CanvasPattern | null = null;
   private equirectProj: d3Geo.GeoProjection;
   private equirectPath: d3Geo.GeoPath;
@@ -130,22 +142,25 @@ export class WorldGlobe3D {
     this.renderer.domElement.style.cursor = 'grab';
     container.appendChild(this.renderer.domElement);
 
-    // Warm sunlit morning studio lighting (calibrated for Three.js r176 physical lights so cotton-paper stays bright ivory)
-    const ambient = new THREE.AmbientLight(0xfffaf0, 1.95);
+    // Calibrated 3-point warm sunlight studio rig: preserves bright ivory cotton-paper while sculpting genuine 3D curvature & topographic bump relief
+    const ambient = new THREE.AmbientLight(0xfff9ee, 1.38);
     this.scene.add(ambient);
 
-    const hemi = new THREE.HemisphereLight(0xfffdf8, 0xe8d9c0, 0.95);
+    const hemi = new THREE.HemisphereLight(0xfffdf8, 0xd9c5a5, 0.78);
     this.scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xfff8ec, 1.15);
-    sun.position.set(-2.4, 2.2, 3.6);
+    const sun = new THREE.DirectionalLight(0xfff6e5, 1.65);
+    sun.position.set(-2.8, 2.4, 3.1);
     this.scene.add(sun);
 
-    const rim = new THREE.DirectionalLight(0xf2e4cc, 0.38);
-    rim.position.set(2.8, -1.6, 1.0);
+    const rim = new THREE.DirectionalLight(0xf6e6cc, 0.62);
+    rim.position.set(3.2, -1.2, 1.3);
     this.scene.add(rim);
 
-    // Offscreen 2D cotton-paper texture canvas
+    // Offline procedural topographic relief, coastal bathymetry, bump & roughness maps
+    this.reliefMaps = buildWorldReliefMaps(this.geo.worldFeatures);
+
+    // Offscreen 4096x2048 cotton-paper cartographic texture canvas
     this.texCanvas = document.createElement('canvas');
     this.texCanvas.width = TEX_W;
     this.texCanvas.height = TEX_H;
@@ -161,36 +176,134 @@ export class WorldGlobe3D {
     );
     this.equirectPath = d3Geo.geoPath(this.equirectProj, this.texCtx);
 
+    const maxAniso = Math.min(16, this.renderer.capabilities.getMaxAnisotropy());
     this.texture = new THREE.CanvasTexture(this.texCanvas);
     this.texture.colorSpace = THREE.SRGBColorSpace;
-    this.texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    this.texture.anisotropy = maxAniso;
+
+    this.bumpTexture = new THREE.CanvasTexture(this.reliefMaps.bumpCanvas);
+    this.bumpTexture.anisotropy = Math.min(8, maxAniso);
+
+    this.roughnessTexture = new THREE.CanvasTexture(this.reliefMaps.roughnessCanvas);
+    this.roughnessTexture.anisotropy = Math.min(8, maxAniso);
+
+    // Lightweight 1024x512 translucent hover/selection overlay sphere (instant 60fps highlight without re-uploading 4K base)
+    this.hoverCanvas = document.createElement('canvas');
+    this.hoverCanvas.width = HOVER_TEX_W;
+    this.hoverCanvas.height = HOVER_TEX_H;
+    this.hoverCtx = this.hoverCanvas.getContext('2d')!;
+    const hoverProj = d3Geo.geoEquirectangular().fitExtent(
+      [
+        [0, 0],
+        [HOVER_TEX_W, HOVER_TEX_H],
+      ],
+      { type: 'Sphere' }
+    );
+    this.hoverPath = d3Geo.geoPath(hoverProj, this.hoverCtx);
+    this.hoverTexture = new THREE.CanvasTexture(this.hoverCanvas);
+    this.hoverTexture.colorSpace = THREE.SRGBColorSpace;
 
     this.globeGroup = new THREE.Group();
     this.scene.add(this.globeGroup);
 
-    // Main cotton-paper sphere (Lambert gives silky matte cotton-paper diffuse shading without dark PBR metallic loss)
-    const sphereGeo = new THREE.SphereGeometry(1, 96, 64);
-    const sphereMat = new THREE.MeshLambertMaterial({
+    // Main sculpted embossed cotton-paper sphere (satin-varnished ocean vs matte embossed paper continents)
+    const sphereGeo = new THREE.SphereGeometry(1, 112, 72);
+    const sphereMat = new THREE.MeshStandardMaterial({
       map: this.texture,
+      bumpMap: this.bumpTexture,
+      bumpScale: 0.016,
+      roughnessMap: this.roughnessTexture,
+      roughness: 1.0,
+      metalness: 0.02,
     });
     this.sphereMesh = new THREE.Mesh(sphereGeo, sphereMat);
     this.globeGroup.add(this.sphereMesh);
 
-    // Subtle soft warm rim halo around the cotton-paper globe
-    const haloGeo = new THREE.RingGeometry(1.002, 1.032, 96);
-    const haloMat = new THREE.MeshBasicMaterial({
-      color: 0xcab89d,
+    // Lightweight translucent hover-fill layer just above globe surface
+    const hoverGeo = new THREE.SphereGeometry(1.001, 96, 64);
+    const hoverMat = new THREE.MeshBasicMaterial({
+      map: this.hoverTexture,
       transparent: true,
-      opacity: 0.22,
-      side: THREE.DoubleSide,
       depthWrite: false,
     });
-    const haloMesh = new THREE.Mesh(haloGeo, haloMat);
-    this.scene.add(haloMesh);
+    this.hoverSphereMesh = new THREE.Mesh(hoverGeo, hoverMat);
+    this.globeGroup.add(this.hoverSphereMesh);
 
-    // Crisp 3D vector coastlines & country borders on the sphere surface
+    // True 3D Fresnel surface horizon sheen (crisp sunlit parchment-ivory rim hugging the globe edge)
+    const innerRimGeo = new THREE.SphereGeometry(1.0032, 96, 64);
+    const innerRimMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.FrontSide,
+      uniforms: {
+        uRimColor: { value: new THREE.Color(0xfff7e6) },
+        uShadowRim: { value: new THREE.Color(0xc8b294) },
+      },
+      vertexShader: `
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+        void main() {
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vNormal = normalize(normalMatrix * normal);
+          vViewDir = normalize(-mvPos.xyz);
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uRimColor;
+        uniform vec3 uShadowRim;
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+        void main() {
+          float ndotv = max(dot(normalize(vNormal), normalize(vViewDir)), 0.0);
+          float fresnel = pow(1.0 - ndotv, 3.5);
+          // Slight warm light bias toward top-left key sun
+          float sunBias = clamp(dot(normalize(vNormal), normalize(vec3(-0.6, 0.5, 0.6))) * 0.5 + 0.5, 0.0, 1.0);
+          vec3 col = mix(uShadowRim, uRimColor, 0.45 + 0.55 * sunBias);
+          float alpha = fresnel * mix(0.28, 0.54, sunBias);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+    });
+    this.scene.add(new THREE.Mesh(innerRimGeo, innerRimMat));
+
+    // Tight delicate outer parchment-ivory edge mist separating the crisp globe horizon from the oak desk
+    const outerHaloGeo = new THREE.SphereGeometry(1.028, 72, 48);
+    const outerHaloMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.BackSide,
+      uniforms: {
+        uColor: { value: new THREE.Color(0xdfd1bb) },
+      },
+      vertexShader: `
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+        void main() {
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vNormal = normalize(normalMatrix * normal);
+          vViewDir = normalize(-mvPos.xyz);
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+        void main() {
+          float intensity = pow(clamp(0.56 - dot(normalize(vNormal), normalize(vViewDir)), 0.0, 1.0), 3.4);
+          gl_FragColor = vec4(uColor, intensity * 0.22);
+        }
+      `,
+    });
+    this.scene.add(new THREE.Mesh(outerHaloGeo, outerHaloMat));
+
+    // Crisp 3D vector coastlines, national borders & delicate China internal provincial borders
     const borderLines = this.buildVectorBorders();
     this.globeGroup.add(borderLines);
+
+    const chinaProvLines = this.buildChinaProvinceBorders();
+    this.globeGroup.add(chinaProvLines);
 
     this.pinsGroup = new THREE.Group();
     this.arcsGroup = new THREE.Group();
@@ -273,26 +386,127 @@ export class WorldGlobe3D {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     const material = new THREE.LineBasicMaterial({
-      color: 0x87745c,
+      color: 0x7e6a52,
       transparent: true,
-      opacity: 0.52,
+      opacity: 0.54,
     });
     return new THREE.LineSegments(geometry, material);
   }
 
+  /** Delicate 3D vector provincial boundaries inside China right on the globe */
+  private buildChinaProvinceBorders(): THREE.LineSegments {
+    const positions: number[] = [];
+    const r = 1.0015;
+    const pushRing = (ring: number[][]) => {
+      for (let i = 0; i < ring.length - 1; i++) {
+        const a = lonLatToVec3(ring[i][0], ring[i][1], r);
+        const b = lonLatToVec3(ring[i + 1][0], ring[i + 1][1], r);
+        positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      }
+    };
+
+    for (const f of this.geo.chinaProvinces) {
+      if (f.properties.adcode === '100000_JD') continue;
+      const g = f.geometry;
+      if (g.type === 'Polygon') {
+        for (const ring of g.coordinates) pushRing(ring);
+      } else if (g.type === 'MultiPolygon') {
+        for (const poly of g.coordinates) {
+          for (const ring of poly) pushRing(ring);
+        }
+      }
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    const material = new THREE.LineBasicMaterial({
+      color: 0x877056,
+      transparent: true,
+      opacity: 0.32,
+    });
+    return new THREE.LineSegments(geometry, material);
+  }
+
+  /** Elevated crisp borders for illuminated countries & China's outer contour */
+  private rebuildLitBorders(): void {
+    if (this.litBorderLines) {
+      this.globeGroup.remove(this.litBorderLines);
+      this.litBorderLines.geometry.dispose();
+      (this.litBorderLines.material as THREE.Material).dispose();
+      this.litBorderLines = null;
+    }
+
+    const positions: number[] = [];
+    const r = 1.0024;
+    const pushRing = (ring: number[][]) => {
+      for (let i = 0; i < ring.length - 1; i++) {
+        const a = lonLatToVec3(ring[i][0], ring[i][1], r);
+        const b = lonLatToVec3(ring[i + 1][0], ring[i + 1][1], r);
+        positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      }
+    };
+
+    for (const f of this.geo.worldFeatures) {
+      const eff = this.getEffectiveRegionStatus(f.properties.id);
+      if (eff.status !== 'visited' && eff.status !== 'home' && f.properties.id !== 'WORLD:CN') continue;
+      const g = f.geometry;
+      if (g.type === 'Polygon') {
+        for (const ring of g.coordinates) pushRing(ring);
+      } else if (g.type === 'MultiPolygon') {
+        for (const poly of g.coordinates) {
+          for (const ring of poly) pushRing(ring);
+        }
+      }
+    }
+
+    if (positions.length === 0) return;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    const material = new THREE.LineBasicMaterial({
+      color: 0x5c4632,
+      transparent: true,
+      opacity: 0.78,
+    });
+    this.litBorderLines = new THREE.LineSegments(geometry, material);
+    this.globeGroup.add(this.litBorderLines);
+  }
+
   private updateHoverOutline(regionId: string | null): void {
+    // 1. Update fast 1024x512 translucent hover fill texture
+    const hctx = this.hoverCtx;
+    hctx.clearRect(0, 0, HOVER_TEX_W, HOVER_TEX_H);
+
     if (this.hoverOutlineLine) {
       this.globeGroup.remove(this.hoverOutlineLine);
       this.hoverOutlineLine.geometry.dispose();
       (this.hoverOutlineLine.material as THREE.Material).dispose();
       this.hoverOutlineLine = null;
     }
-    if (!regionId) return;
+    if (!regionId) {
+      this.hoverTexture.needsUpdate = true;
+      return;
+    }
     const feat = this.geo.worldById.get(regionId);
-    if (!feat) return;
+    if (!feat) {
+      this.hoverTexture.needsUpdate = true;
+      return;
+    }
 
+    // Translucent warm-champagne / brass luminous hover highlight on the country surface
+    hctx.save();
+    hctx.beginPath();
+    this.hoverPath(feat);
+    hctx.fillStyle = 'rgba(188, 146, 86, 0.24)';
+    hctx.fill();
+    hctx.strokeStyle = 'rgba(255, 250, 240, 0.68)';
+    hctx.lineWidth = 2.4;
+    hctx.stroke();
+    hctx.restore();
+    this.hoverTexture.needsUpdate = true;
+
+    // 2. Crisp elevated 3D vector border
     const positions: number[] = [];
-    const r = 1.0035;
+    const r = 1.0036;
     const pushRing = (ring: number[][]) => {
       for (let i = 0; i < ring.length - 1; i++) {
         const a = lonLatToVec3(ring[i][0], ring[i][1], r);
@@ -313,7 +527,7 @@ export class WorldGlobe3D {
     const material = new THREE.LineBasicMaterial({
       color: 0x9e7338,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.96,
     });
     this.hoverOutlineLine = new THREE.LineSegments(geometry, material);
     this.globeGroup.add(this.hoverOutlineLine);
@@ -359,28 +573,41 @@ export class WorldGlobe3D {
     const ctx = this.texCtx;
     ctx.clearRect(0, 0, TEX_W, TEX_H);
 
-    // 1. Warm cream cotton-paper ocean base
-    ctx.fillStyle = '#F6F1E6';
-    ctx.fillRect(0, 0, TEX_W, TEX_H);
+    // 1. Cached warm ivory ocean base with coastal shelf bathymetry, water-lining & graticules
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(this.reliefMaps.oceanBaseCanvas, 0, 0, TEX_W, TEX_H);
 
-    // Subtle latitude warmth wash
-    const latGrad = ctx.createLinearGradient(0, 0, 0, TEX_H);
-    latGrad.addColorStop(0, 'rgba(229, 220, 204, 0.35)');
-    latGrad.addColorStop(0.5, 'rgba(255, 250, 240, 0.08)');
-    latGrad.addColorStop(1, 'rgba(229, 220, 204, 0.35)');
-    ctx.fillStyle = latGrad;
-    ctx.fillRect(0, 0, TEX_W, TEX_H);
+    const { regions, replayYearLimit } = this.currentState;
+    const withinYear = (rec?: RegionRecord) => {
+      if (!rec) return false;
+      if (replayYearLimit === null) return true;
+      const y = yearOf(rec.firstVisitedAt);
+      return y === 0 || y <= replayYearLimit;
+    };
 
-    // 2. Whisper-thin sepia graticule lines
-    ctx.save();
-    ctx.beginPath();
-    this.equirectPath(d3Geo.geoGraticule().step([15, 15])());
-    ctx.strokeStyle = 'rgba(155, 136, 110, 0.22)';
-    ctx.lineWidth = 0.9;
-    ctx.stroke();
-    ctx.restore();
+    // Precompute visited Chinese provinces & cities for provincial-level depth on the 3D globe
+    const chinaLitCities: Array<{ rec: RegionRecord; provinceCode: string; featureIndex: number }> = [];
+    const litProvinceTint = new Map<string, string>();
+    for (let i = 0; i < this.geo.chinaCities.length; i++) {
+      const cf = this.geo.chinaCities[i];
+      const rec = regions[cf.properties.id];
+      if (!rec || !withinYear(rec)) continue;
+      if (rec.status === 'visited' || rec.status === 'home') {
+        chinaLitCities.push({
+          rec,
+          provinceCode: cf.properties.provinceCode || '',
+          featureIndex: i,
+        });
+        if (cf.properties.provinceCode && !litProvinceTint.has(cf.properties.provinceCode)) {
+          litProvinceTint.set(
+            cf.properties.provinceCode,
+            rec.tintColor || pickRegionWatercolor(cf.properties.id)
+          );
+        }
+      }
+    }
 
-    // 3. Countries (unvisited linen vs watercolor illuminated)
+    // 2. Countries (unvisited linen vs layered botanical watercolor illuminated)
     for (const f of this.geo.worldFeatures) {
       const id = f.properties.id;
       const eff = this.getEffectiveRegionStatus(id);
@@ -391,17 +618,26 @@ export class WorldGlobe3D {
       ctx.beginPath();
       this.equirectPath(f);
 
-      if (isLit) {
+      if (id === 'WORLD:CN' && chinaLitCities.length > 0) {
+        // China gets a refined warm terracotta veil so visited provinces & cities pop crisply inside it
+        ctx.save();
+        ctx.fillStyle = '#EFE4D6';
+        ctx.fill();
+        ctx.fillStyle = '#C97B5D';
+        ctx.globalAlpha = 0.22;
+        ctx.fill();
+        ctx.restore();
+      } else if (isLit) {
         ctx.save();
         ctx.fillStyle = '#F7F3EA';
         ctx.fill();
         ctx.fillStyle = eff.tint;
-        ctx.globalAlpha = eff.status === 'home' ? 0.66 : 0.56;
+        ctx.globalAlpha = eff.status === 'home' ? 0.62 : 0.52;
         ctx.fill();
-        // Watercolor outer pigment rim
-        ctx.globalAlpha = 0.78;
+        // Watercolor outer pigment pooling edge
+        ctx.globalAlpha = 0.82;
         ctx.strokeStyle = eff.tint;
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 3.2;
         ctx.stroke();
         ctx.restore();
       } else if (isWish) {
@@ -416,13 +652,71 @@ export class WorldGlobe3D {
       }
     }
 
-    // 4. Cotton paper tactile fiber grain overlay
+    // 3. China internal provinces & visited cities right on the 3D globe (cartographic depth)
+    if (this.geo.chinaProvinces.length > 0) {
+      for (const pf of this.geo.chinaProvinces) {
+        const adcode = pf.properties.adcode;
+        if (adcode === '100000_JD') continue;
+        const pTint = litProvinceTint.get(adcode);
+        ctx.beginPath();
+        this.equirectPath(pf);
+        if (pTint) {
+          ctx.save();
+          ctx.fillStyle = '#F7F2E8';
+          ctx.fill();
+          ctx.fillStyle = pTint;
+          ctx.globalAlpha = 0.56;
+          ctx.fill();
+          // Crisp watercolor province edge pooling
+          ctx.globalAlpha = 0.84;
+          ctx.strokeStyle = pTint;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Highlight individual visited Chinese cities with subtle deeper botanical pigment
+      for (const item of chinaLitCities) {
+        const cf = this.geo.chinaCities[item.featureIndex];
+        const tint = item.rec.tintColor || pickRegionWatercolor(cf.properties.id);
+        ctx.save();
+        ctx.beginPath();
+        this.equirectPath(cf);
+        ctx.fillStyle = tint;
+        ctx.globalAlpha = 0.36;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // 4. Engraved warm NW topographic shaded relief across all landmasses (zero palette shift!)
+    ctx.save();
+    ctx.globalAlpha = 0.72;
+    ctx.drawImage(this.reliefMaps.hillshadeCanvas, 0, 0, TEX_W, TEX_H);
+    ctx.restore();
+
+    // 5. Crisp cartographic inner-ivory & sepia coastline polish on lit regions + China
+    ctx.save();
+    for (const f of this.geo.worldFeatures) {
+      const eff = this.getEffectiveRegionStatus(f.properties.id);
+      if (eff.status !== 'visited' && eff.status !== 'home' && f.properties.id !== 'WORLD:CN') continue;
+      ctx.beginPath();
+      this.equirectPath(f);
+      ctx.strokeStyle = 'rgba(255, 250, 240, 0.55)';
+      ctx.lineWidth = 3.0;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 6. Tactile cotton-paper fiber grain overlay
     if (this.paperNoisePattern) {
       ctx.fillStyle = this.paperNoisePattern;
       ctx.fillRect(0, 0, TEX_W, TEX_H);
     }
 
     this.texture.needsUpdate = true;
+    this.rebuildLitBorders();
   }
 
   private rebuildPinsAndArcs(): void {
@@ -574,12 +868,30 @@ export class WorldGlobe3D {
 
         const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
         const dashCount = Math.max(10, Math.min(28, Math.round(dist * 16)));
+        const shadowPositions: number[] = [];
         for (let d = 0; d < dashCount; d++) {
           const t0 = d / dashCount;
           const t1 = Math.min(1, t0 + 0.55 / dashCount);
-          const segCurve = new THREE.LineCurve3(curve.getPoint(t0), curve.getPoint(t1));
-          const tubeGeo = new THREE.TubeGeometry(segCurve, 1, 0.0036, 5, false);
+          const p0 = curve.getPoint(t0);
+          const p1 = curve.getPoint(t1);
+          const segCurve = new THREE.LineCurve3(p0, p1);
+          const tubeGeo = new THREE.TubeGeometry(segCurve, 1, 0.0034, 5, false);
           this.arcsGroup.add(new THREE.Mesh(tubeGeo, dashMat));
+
+          // Grounded surface shadow projection directly below the elevated flight arc
+          const g0 = p0.clone().normalize().multiplyScalar(1.0026);
+          const g1 = p1.clone().normalize().multiplyScalar(1.0026);
+          shadowPositions.push(g0.x, g0.y, g0.z, g1.x, g1.y, g1.z);
+        }
+        if (shadowPositions.length > 0) {
+          const sGeo = new THREE.BufferGeometry();
+          sGeo.setAttribute('position', new THREE.Float32BufferAttribute(shadowPositions, 3));
+          const sMat = new THREE.LineBasicMaterial({
+            color: 0x6e5438,
+            transparent: true,
+            opacity: 0.22,
+          });
+          this.arcsGroup.add(new THREE.LineSegments(sGeo, sMat));
         }
 
         const spark = new THREE.Mesh(sparkGeo, sparkMat);
@@ -843,6 +1155,9 @@ export class WorldGlobe3D {
     const cleanup = (this as unknown as { _cleanup?: () => void })._cleanup;
     if (cleanup) cleanup();
     this.texture.dispose();
+    this.bumpTexture.dispose();
+    this.roughnessTexture.dispose();
+    this.hoverTexture.dispose();
     this.disposeObject(this.scene);
     this.renderer.dispose();
     if (this.renderer.domElement.parentNode === this.container) {
