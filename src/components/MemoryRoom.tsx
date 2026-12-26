@@ -252,7 +252,10 @@ export const MemoryRoom: React.FC = () => {
   if (portal.phase === 'idle') return null;
   if (!meta || !regionId) return null;
 
-  const isMorphing = portal.phase === 'entering' || portal.phase === 'exiting';
+  const isMorphing =
+    portal.phase === 'curtain' ||
+    portal.phase === 'entering' ||
+    portal.phase === 'exiting';
 
   const handleFilesSelected = async (files: FileList | File[]) => {
     const arr = Array.from(files).filter((f) => f.type.startsWith('image/'));
@@ -308,6 +311,7 @@ export const MemoryRoom: React.FC = () => {
   };
 
   const ambientTint = activePhoto?.palette[0] || record?.tintColor || '#C97B5D';
+  const ambientSecondary = activePhoto?.palette[1] || record?.tintColor || '#B5925B';
 
   return (
     <section
@@ -330,11 +334,12 @@ export const MemoryRoom: React.FC = () => {
       style={
         {
           '--room-ambient': ambientTint,
+          '--room-ambient-2': ambientSecondary,
         } as React.CSSProperties
       }
       aria-label={`${meta.shortName} 记忆展厅`}
     >
-      {/* Subtle photo-tinted sunlit glow layered gently over the warm oak desk */}
+      {/* Dual-tone photo-tinted sunlit atmosphere layered gently over the warm oak desk */}
       <div className="room-ambient-wash" aria-hidden="true" />
 
       <input

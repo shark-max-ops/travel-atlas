@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { WorldGlobe3D } from '../engine/WorldGlobe3D';
 import { useAtlasStore } from '../store/useAtlasStore';
+import { HoverPolaroidCard } from './HoverPolaroidCard';
 
 export const WorldGlobeStage: React.FC = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -110,11 +111,23 @@ export const WorldGlobeStage: React.FC = () => {
           (r) => r.scope === 'china' && (r.status === 'visited' || r.status === 'home')
         ).length
       : 0;
-  const hoverPhotoCount = hoverMeta
-    ? Object.values(photos).filter((p) =>
+  const hoverPhotos = useMemo(() => {
+    if (!hoverMeta) return [];
+    return Object.values(photos)
+      .filter((p) =>
         hoverMeta.id === 'WORLD:CN' ? p.regionId.startsWith('CN:') : p.regionId === hoverMeta.id
-      ).length
-    : 0;
+      )
+      .sort((a, b) => a.order - b.order);
+  }, [hoverMeta, photos]);
+
+  const hoverCoverPhoto = useMemo(() => {
+    if (!hoverPhotos.length) return null;
+    if (hoverRecord?.coverPhotoId) {
+      const found = hoverPhotos.find((p) => p.id === hoverRecord.coverPhotoId);
+      if (found) return found;
+    }
+    return hoverPhotos[0];
+  }, [hoverPhotos, hoverRecord?.coverPhotoId]);
 
   return (
     <div className="map-stage-layer">
@@ -134,33 +147,16 @@ export const WorldGlobeStage: React.FC = () => {
       </button>
 
       {hoverMeta && hoverScreen && (
-        <div
-          className="hover-paper-tag"
-          style={{
-            left: Math.min(window.innerWidth - 220, Math.max(16, hoverScreen.x + 18)),
-            top: Math.min(window.innerHeight - 100, Math.max(82, hoverScreen.y - 24)),
-          }}
-        >
-          <div className="hover-paper-title">
-            <span>{hoverMeta.name}</span>
-            <span className="hover-paper-en">{hoverMeta.enName}</span>
-          </div>
-          <div className="hover-paper-sub">
-            {hoverMeta.id === 'WORLD:CN' ? (
-              <span>
-                已点亮 {hoverChinaCount} 座城 · 双击展开中国详图
-              </span>
-            ) : bulkPaintMode ? (
-              <span>点击切换「{bulkPaintStatus === 'visited' ? '已点亮' : '状态'}」</span>
-            ) : hoverRecord && (hoverRecord.status === 'visited' || hoverRecord.status === 'home') ? (
-              <span>
-                {hoverRecord.firstVisitedAt?.slice(0, 7) || '已点亮'} · {hoverPhotoCount} 张回忆
-              </span>
-            ) : (
-              <span>{hoverMeta.continent} · 点击查看或点亮</span>
-            )}
-          </div>
-        </div>
+        <HoverPolaroidCard
+          meta={hoverMeta}
+          record={hoverRecord}
+          coverPhoto={hoverCoverPhoto}
+          photoCount={hoverPhotos.length}
+          chinaLitCount={hoverChinaCount}
+          bulkPaintMode={bulkPaintMode}
+          bulkPaintStatus={bulkPaintStatus}
+          screenPos={hoverScreen}
+        />
       )}
     </div>
   );

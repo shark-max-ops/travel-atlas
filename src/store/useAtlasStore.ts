@@ -42,7 +42,7 @@ export interface ScreenRect {
 }
 
 export interface PortalState {
-  phase: 'idle' | 'entering' | 'inside' | 'exiting';
+  phase: 'idle' | 'curtain' | 'entering' | 'inside' | 'exiting';
   regionId: string | null;
   sourceRect?: ScreenRect;
   exitFromRect?: ScreenRect;
@@ -132,6 +132,7 @@ interface AtlasStoreState {
       coverUrl?: string | null;
     }
   ) => void;
+  finishPortalCurtain: () => void;
   finishPortalEnter: () => void;
   exitMemoryRoom: (exitFromRect?: ScreenRect, coverUrl?: string | null) => void;
   finishPortalExit: () => void;
@@ -446,7 +447,8 @@ export const useAtlasStore = create<AtlasStoreState>((set, get) => ({
     const isFast = settings.motionMode === 'fast';
     const reduced = settings.motionMode === 'reduced';
     if (!reduced) {
-      foley.playPortalDive(isFast);
+      if (isFast) foley.playPortalDive(true);
+      else foley.playChapterCurtain();
     }
 
     const syncCoverUrl =
@@ -462,7 +464,7 @@ export const useAtlasStore = create<AtlasStoreState>((set, get) => ({
       activeVisitId: 'all',
       activePhotoId: coverPhoto?.id || null,
       portal: {
-        phase: reduced ? 'inside' : 'entering',
+        phase: reduced ? 'inside' : isFast ? 'entering' : 'curtain',
         regionId,
         sourceRect,
         coverUrl: syncCoverUrl,
@@ -480,6 +482,15 @@ export const useAtlasStore = create<AtlasStoreState>((set, get) => ({
         }
       });
     }
+  },
+
+  finishPortalCurtain: () => {
+    const cur = get().portal;
+    if (cur.phase !== 'curtain' || !cur.regionId) return;
+    foley.playPortalDive(true);
+    set({
+      portal: { ...cur, phase: 'entering' },
+    });
   },
 
   finishPortalEnter: () => {

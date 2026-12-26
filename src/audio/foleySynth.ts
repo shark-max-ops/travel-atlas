@@ -129,6 +129,59 @@ class FoleySynth {
   }
 
   /**
+   * Warm cinema chapter curtain cue: soft paper breath + restrained acoustic harmonic bloom
+   * + subtle rubber-postmark thump timed to the stamp landing at ~0.42s.
+   */
+  playChapterCurtain(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+
+    // 1. Soft film-curtain breath (filtered paper air)
+    const airSrc = ctx.createBufferSource();
+    airSrc.buffer = this.createNoiseBuffer(ctx, 0.42);
+    const airFilter = ctx.createBiquadFilter();
+    airFilter.type = 'bandpass';
+    airFilter.frequency.setValueAtTime(520, t);
+    airFilter.frequency.exponentialRampToValueAtTime(1180, t + 0.34);
+    airFilter.Q.setValueAtTime(0.95, t);
+    const airGain = ctx.createGain();
+    airGain.gain.setValueAtTime(0.0001, t);
+    airGain.gain.linearRampToValueAtTime(0.036, t + 0.08);
+    airGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    airSrc.connect(airFilter).connect(airGain).connect(ctx.destination);
+    airSrc.start(t);
+
+    // 2. Warm restrained acoustic fifth swell (A3 + E4)
+    [220.0, 329.63].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t + idx * 0.04);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t + idx * 0.04);
+      gain.gain.linearRampToValueAtTime(0.026 - idx * 0.006, t + 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t + idx * 0.04);
+      osc.stop(t + 1.1);
+    });
+
+    // 3. Crisp rubber arrival postmark thump at ~0.42s
+    const stampT = t + 0.42;
+    const thump = ctx.createOscillator();
+    thump.type = 'sine';
+    thump.frequency.setValueAtTime(175, stampT);
+    thump.frequency.exponentialRampToValueAtTime(64, stampT + 0.085);
+    const tg = ctx.createGain();
+    tg.gain.setValueAtTime(0.0001, stampT);
+    tg.gain.linearRampToValueAtTime(0.068, stampT + 0.008);
+    tg.gain.exponentialRampToValueAtTime(0.0001, stampT + 0.1);
+    thump.connect(tg).connect(ctx.destination);
+    thump.start(stampT);
+    thump.stop(stampT + 0.11);
+  }
+
+  /**
    * Quiet, grounded tactile desk foley for Plan A (Gorogoa photo-lift & oak desk slide):
    * Soft cotton-paper glide across oak + a warm subtle wooden frame settle tap.
    */

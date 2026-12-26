@@ -154,6 +154,13 @@ textarea {
   transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease;
 }
 
+.atlas-map-viewport.is-curtain-dive {
+  transform: scale(1.045);
+  filter: blur(3px) brightness(0.94);
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1), filter 420ms ease;
+  pointer-events: none;
+}
+
 .atlas-map-viewport.is-pushed-aside {
   transform: translate3d(-44px, 8px, 0) scale(0.968);
   opacity: 0;
@@ -432,6 +439,132 @@ textarea {
   margin-top: 2px;
   font-size: 11.5px;
   color: var(--ink-secondary);
+}
+
+/* Tactile Hover Polaroid Preview Card (Visited regions with memories) */
+.hover-polaroid-card {
+  pointer-events: none;
+  position: fixed;
+  z-index: 28;
+  width: 198px;
+  padding: 9px 9px 11px;
+  background: linear-gradient(168deg, #fcfaf4 0%, #f5efe2 100%);
+  border: 1px solid rgba(154, 128, 96, 0.36);
+  border-radius: 4px;
+  box-shadow:
+    0 18px 36px rgba(52, 38, 22, 0.22),
+    0 4px 10px rgba(52, 38, 22, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transform-origin: center top;
+  transition: transform 140ms ease-out;
+  animation: polaroidPeekIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes polaroidPeekIn {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+.hover-polaroid-tape {
+  position: absolute !important;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 56px !important;
+  height: 15px !important;
+  z-index: 2;
+}
+
+.hover-polaroid-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #e9e0d0;
+  box-shadow: inset 0 0 0 1px rgba(64, 46, 28, 0.12);
+}
+
+.hover-polaroid-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hover-polaroid-skeleton {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(120deg, #ede5d6 25%, #f6f0e4 50%, #ede5d6 75%);
+}
+
+.hover-polaroid-count {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(38, 28, 19, 0.72);
+  color: #faf5ea;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(4px);
+}
+
+.hover-polaroid-caption {
+  margin-top: 8px;
+  padding: 0 2px;
+}
+
+.hover-polaroid-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.hover-polaroid-name {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  letter-spacing: 0.04em;
+}
+
+.hover-polaroid-date {
+  font-family: Georgia, serif;
+  font-size: 10.5px;
+  color: var(--brass-deep);
+  white-space: nowrap;
+}
+
+.hover-polaroid-quote {
+  margin-top: 3px;
+  font-family: var(--font-serif);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hover-polaroid-hint {
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ==========================================================================
@@ -1113,15 +1246,329 @@ textarea {
 }
 
 /* ==========================================================================
-   Plan A — Gorogoa-Style Shared-Element FLIP Photo Morph & 60fps Desk Slide
-   Pure GPU transform + opacity only. Zero overdraw, zero AI clichés.
+   Cinema Chapter Curtain (Beat 1) + Shared-Element FLIP Photo Morph (Beat 2)
    ========================================================================== */
+.chapter-curtain-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 66;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  background: #1c1611;
+  animation: curtainFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chapter-curtain-layer.is-fading .curtain-center-plate,
+.chapter-curtain-layer.is-fading .curtain-editorial-frame,
+.chapter-curtain-layer.is-fading .curtain-postmark-stamp,
+.chapter-curtain-layer.is-fading .curtain-skip-hint {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+@keyframes curtainFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.curtain-backdrop-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.curtain-backdrop-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.08) saturate(0.98) brightness(0.76) contrast(1.06);
+  transform-origin: center center;
+  animation: curtainKenBurns 1750ms cubic-bezier(0.16, 0.84, 0.44, 1) both;
+}
+
+@keyframes curtainKenBurns {
+  from {
+    transform: scale(1.11);
+    filter: sepia(0.16) saturate(0.88) brightness(0.62) blur(3px);
+  }
+  to {
+    transform: scale(1.02);
+    filter: sepia(0.07) saturate(1.0) brightness(0.78) blur(0px);
+  }
+}
+
+.curtain-backdrop-parchment {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 68% 64% at 50% 48%, color-mix(in srgb, var(--curtain-accent, #c97b5d) 24%, #2d241c) 0%, #1c1611 78%);
+}
+
+.curtain-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 66% 62% at 50% 50%, rgba(28, 22, 16, 0.12) 0%, rgba(22, 17, 12, 0.72) 100%),
+    linear-gradient(180deg, rgba(20, 15, 11, 0.46) 0%, rgba(20, 15, 11, 0.14) 36%, rgba(20, 15, 11, 0.56) 100%);
+}
+
+/* Warm vintage amber Film Light Leak sweeping gently across the upper-right edge */
+.curtain-light-leak {
+  position: absolute;
+  inset: -12%;
+  background: radial-gradient(
+    ellipse 46% 52% at 84% 18%,
+    rgba(232, 174, 102, 0.28) 0%,
+    rgba(201, 123, 93, 0.12) 38%,
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+  animation: lightLeakSweep 1500ms ease-out both;
+}
+
+@keyframes lightLeakSweep {
+  from {
+    opacity: 0;
+    transform: translate3d(5%, -4%, 0) scale(0.94);
+  }
+  45% {
+    opacity: 0.92;
+  }
+  to {
+    opacity: 0.52;
+    transform: translate3d(-4%, 2%, 0) scale(1.06);
+  }
+}
+
+.curtain-film-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  background-image: radial-gradient(rgba(255, 248, 234, 0.85) 0.7px, transparent 0.7px);
+  background-size: 6px 6px;
+}
+
+.curtain-editorial-frame {
+  position: absolute;
+  inset: 28px;
+  border: 1px solid rgba(247, 238, 220, 0.22);
+  border-radius: 3px;
+  pointer-events: none;
+  animation: softFadeIn 420ms 80ms ease both;
+}
+
+.curtain-corner-meta {
+  position: absolute;
+  top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: rgba(248, 240, 224, 0.72);
+  text-transform: uppercase;
+}
+
+.curtain-corner-meta.top-left {
+  left: 22px;
+}
+
+.curtain-corner-meta.top-right {
+  right: 22px;
+  letter-spacing: 0.14em;
+}
+
+.curtain-meta-sep {
+  color: rgba(212, 180, 124, 0.72);
+}
+
+.curtain-center-plate {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: min(760px, 86vw);
+  padding: 30px 44px;
+  background: radial-gradient(
+    ellipse 72% 68% at 50% 52%,
+    rgba(18, 14, 10, 0.38) 0%,
+    rgba(18, 14, 10, 0.14) 58%,
+    transparent 100%
+  );
+}
+
+.curtain-kicker {
+  font-family: Georgia, var(--font-serif), serif;
+  font-size: 12.5px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(242, 214, 162, 0.94);
+  text-shadow: 0 2px 14px rgba(14, 10, 6, 0.72);
+  margin-bottom: 12px;
+  animation: curtainRise 380ms 50ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.curtain-title-mask {
+  overflow: hidden;
+  padding: 4px 12px;
+}
+
+.curtain-title-zh {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(50px, 6.4vw, 80px);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  line-height: 1.12;
+  color: #fffcf5;
+  text-shadow: 0 10px 36px rgba(12, 8, 4, 0.72), 0 2px 10px rgba(12, 8, 4, 0.52);
+  animation: curtainTitleReveal 480ms 70ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes curtainTitleReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 38%, 0) scale(1.04);
+    letter-spacing: 0.34em;
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    letter-spacing: 0.24em;
+  }
+}
+
+.curtain-brass-rule {
+  width: 184px;
+  height: 1px;
+  margin: 18px 0 15px;
+  background: linear-gradient(90deg, transparent, rgba(235, 202, 144, 0.94), transparent);
+  transform-origin: center center;
+  animation: curtainRuleExpand 420ms 130ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes curtainRuleExpand {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.curtain-meta-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: Georgia, var(--font-serif), serif;
+  font-size: 13.5px;
+  letter-spacing: 0.16em;
+  color: rgba(255, 250, 238, 0.94);
+  text-shadow: 0 2px 12px rgba(10, 8, 5, 0.8);
+  animation: curtainRise 340ms 110ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.curtain-meta-dot {
+  color: #ebd096;
+}
+
+.curtain-epigraph {
+  margin: 15px 0 0;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.7;
+  letter-spacing: 0.1em;
+  color: #fffcf4;
+  max-width: 580px;
+  text-shadow: 0 2px 16px rgba(10, 8, 5, 0.9), 0 1px 4px rgba(10, 8, 5, 0.72);
+  animation: curtainRise 340ms 140ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes curtainRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Arrival vintage postmark stamping onto the cinema curtain in warm champagne gold-foil ink */
+.curtain-postmark-stamp {
+  position: absolute;
+  right: clamp(46px, 7vw, 110px);
+  bottom: clamp(46px, 8vh, 88px);
+  z-index: 4;
+  padding: 10px;
+  border-radius: 50%;
+  color: #f4e2bc;
+  background: radial-gradient(circle, rgba(244, 226, 188, 0.14) 0%, transparent 72%);
+  filter: drop-shadow(0 4px 16px rgba(10, 7, 4, 0.65));
+  animation: stampImpactIn 340ms 160ms cubic-bezier(0.2, 1.32, 0.38, 1) both;
+}
+
+.curtain-postmark-stamp .vintage-postmark {
+  color: #f4e2bc !important;
+  opacity: 0.96;
+}
+
+@keyframes stampImpactIn {
+  from {
+    opacity: 0;
+    transform: scale(1.48) rotate(-18deg);
+  }
+  65% {
+    opacity: 0.98;
+  }
+  to {
+    opacity: 0.94;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+
+.curtain-skip-hint {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: rgba(248, 240, 224, 0.48);
+  animation: softFadeIn 500ms 420ms ease both;
+}
+
 .photo-morph-layer {
   pointer-events: none;
   position: fixed;
   inset: 0;
   z-index: 62;
   overflow: hidden;
+}
+
+.photo-morph-curtain-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(26, 20, 15, 0.72);
+  animation: curtainVeilDissolve 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes curtainVeilDissolve {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 .photo-morph-flyer {
@@ -1168,6 +1615,12 @@ textarea {
 .memory-room-shell .wood-glass-pill {
   backdrop-filter: none;
   background: rgba(249, 245, 238, 0.94);
+}
+
+/* During Beat 1 ('curtain'), mount invisibly so Beat 2 FLIP measurement is pixel-accurate */
+.memory-room-shell.phase-curtain {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Entering: Map slides left aside, photo flies into place, wood frame gently closes around it,
@@ -1286,11 +1739,19 @@ textarea {
   pointer-events: none;
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    ellipse 58% 58% at 28% 50%,
-    color-mix(in srgb, var(--room-ambient, #c97b5d) 14%, transparent) 0%,
-    transparent 70%
-  );
+  background:
+    radial-gradient(
+      ellipse 62% 66% at 26% 48%,
+      color-mix(in srgb, var(--room-ambient, #c97b5d) 22%, transparent) 0%,
+      color-mix(in srgb, var(--room-ambient, #c97b5d) 8%, transparent) 42%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 52% 56% at 78% 58%,
+      color-mix(in srgb, var(--room-ambient-2, #b5925b) 16%, transparent) 0%,
+      transparent 70%
+    );
+  transition: opacity 650ms ease, filter 650ms ease;
 }
 
 .room-top-bar {
@@ -1548,11 +2009,66 @@ textarea {
   position: relative;
   width: 100%;
   transform-style: preserve-3d;
-  transition: transform 640ms cubic-bezier(0.26, 0.9, 0.32, 1);
+  transition: transform 720ms cubic-bezier(0.24, 0.88, 0.3, 1);
 }
 
 .photo-frame-3d-shell.is-flipped .photo-frame-flipper {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(12px);
+}
+
+/* Analog darkroom film-develop crossfade whenever switching photos */
+.film-develop-in {
+  animation: filmDevelopIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes filmDevelopIn {
+  from {
+    opacity: 0.42;
+    transform: scale(1.032);
+    filter: blur(4px) sepia(0.18) brightness(1.05);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px) sepia(0) brightness(1);
+  }
+}
+
+/* Frame footer bar: brushed brass plaque + discoverable 3D flip cue */
+.frame-footer-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.frame-footer-bar .brass-gallery-plaque {
+  margin-top: 0;
+}
+
+.frame-flip-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 128, 96, 0.32);
+  background: rgba(248, 244, 236, 0.82);
+  color: var(--ink-secondary);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(62, 46, 28, 0.08);
+  transition: all 180ms ease;
+}
+
+.frame-flip-cue:hover {
+  background: var(--paper-cream);
+  border-color: var(--brass);
+  color: var(--walnut-deep);
+  transform: translateY(-1px);
 }
 
 .photo-frame-face {

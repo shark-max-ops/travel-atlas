@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { ChinaMap2D } from '../engine/ChinaMap2D';
 import { useAtlasStore } from '../store/useAtlasStore';
+import { HoverPolaroidCard } from './HoverPolaroidCard';
 
 export const ChinaMapStage: React.FC = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -97,9 +98,21 @@ export const ChinaMapStage: React.FC = () => {
       ? geo.allById.get(hoveredRegionId)
       : null;
   const hoverRecord = hoverMeta ? regions[hoverMeta.id] : null;
-  const hoverPhotoCount = hoverMeta
-    ? Object.values(photos).filter((p) => p.regionId === hoverMeta.id).length
-    : 0;
+  const hoverPhotos = useMemo(() => {
+    if (!hoverMeta) return [];
+    return Object.values(photos)
+      .filter((p) => p.regionId === hoverMeta.id)
+      .sort((a, b) => a.order - b.order);
+  }, [hoverMeta, photos]);
+
+  const hoverCoverPhoto = useMemo(() => {
+    if (!hoverPhotos.length) return null;
+    if (hoverRecord?.coverPhotoId) {
+      const found = hoverPhotos.find((p) => p.id === hoverRecord.coverPhotoId);
+      if (found) return found;
+    }
+    return hoverPhotos[0];
+  }, [hoverPhotos, hoverRecord?.coverPhotoId]);
 
   return (
     <div className="map-stage-layer china-unfold-enter">
@@ -117,29 +130,15 @@ export const ChinaMapStage: React.FC = () => {
       </button>
 
       {hoverMeta && hoverScreen && (
-        <div
-          className="hover-paper-tag"
-          style={{
-            left: Math.min(window.innerWidth - 220, Math.max(16, hoverScreen.x + 16)),
-            top: Math.min(window.innerHeight - 100, Math.max(82, hoverScreen.y - 24)),
-          }}
-        >
-          <div className="hover-paper-title">
-            <span>{hoverMeta.shortName}</span>
-            <span className="hover-paper-en">{hoverMeta.province}</span>
-          </div>
-          <div className="hover-paper-sub">
-            {bulkPaintMode ? (
-              <span>点击快速切换点亮状态</span>
-            ) : hoverRecord && (hoverRecord.status === 'visited' || hoverRecord.status === 'home') ? (
-              <span>
-                {hoverRecord.firstVisitedAt?.slice(0, 7) || '已点亮'} · {hoverPhotoCount} 张回忆 · 双击穿越
-              </span>
-            ) : (
-              <span>{hoverMeta.name} · 点击标记或点亮</span>
-            )}
-          </div>
-        </div>
+        <HoverPolaroidCard
+          meta={hoverMeta}
+          record={hoverRecord}
+          coverPhoto={hoverCoverPhoto}
+          photoCount={hoverPhotos.length}
+          bulkPaintMode={bulkPaintMode}
+          bulkPaintStatus={bulkPaintStatus}
+          screenPos={hoverScreen}
+        />
       )}
     </div>
   );

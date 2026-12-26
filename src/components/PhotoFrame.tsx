@@ -329,9 +329,10 @@ export const PhotoFrame: React.FC<PhotoFrameProps> = ({
                     </div>
                   ) : fullUrl ? (
                     <img
+                      key={photo.id}
                       src={fullUrl}
                       alt={photo.caption}
-                      className="frame-photo-img"
+                      className="frame-photo-img film-develop-in"
                       style={hideImageForMorph ? { opacity: 0 } : undefined}
                       draggable={false}
                     />
@@ -499,18 +500,32 @@ export const PhotoFrame: React.FC<PhotoFrameProps> = ({
         </div>
       </div>
 
-      {/* Museum brushed-brass plaque below Oak / Walnut / Floating frames */}
-      {!compact &&
-        !flipped &&
-        (photo.frameStyle === 'oak' ||
-          photo.frameStyle === 'walnut' ||
-          photo.frameStyle === 'floating') && (
-          <div className="brass-gallery-plaque">
-            <span>{meta.enName || meta.shortName}</span>
-            {plaqueDate && <span className="plaque-dot">·</span>}
-            {plaqueDate && <span>{plaqueDate}</span>}
-          </div>
-        )}
+      {/* Museum brushed-brass plaque & tactile 3D flip-to-backside cue below frame */}
+      {!compact && !flipped && (
+        <div className="frame-footer-bar">
+          {(photo.frameStyle === 'oak' ||
+            photo.frameStyle === 'walnut' ||
+            photo.frameStyle === 'floating') && (
+            <div className="brass-gallery-plaque">
+              <span>{meta.enName || meta.shortName}</span>
+              {plaqueDate && <span className="plaque-dot">·</span>}
+              {plaqueDate && <span>{plaqueDate}</span>}
+            </div>
+          )}
+          <button
+            type="button"
+            className="frame-flip-cue"
+            onClick={() => {
+              foley.playPageFlip();
+              onToggleFlip();
+            }}
+            title="翻转相框背面阅读或书写手记 (快捷键 F 或双击相框)"
+          >
+            <RotateCw size={11} />
+            <span>{photo.storyBack ? '翻看背面手记' : '写背面故事'}</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 };

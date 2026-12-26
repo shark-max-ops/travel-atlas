@@ -158,10 +158,12 @@ export const App: React.FC = () => {
       {/* Subtle sunlit morning leaf shadow cast gently across upper-left of the oak table */}
       <div className="sunlit-leaf-shadow" aria-hidden="true" />
 
-      {/* MAP VIEWPORT (gently slides aside on the oak desk during Plan A photo morph — 1 GPU layer!) */}
+      {/* MAP VIEWPORT (gently zooms on curtain dive, then slides aside on oak desk) */}
       <div
         className={`atlas-map-viewport ${
-          portal.phase === 'entering' || portal.phase === 'inside'
+          portal.phase === 'curtain'
+            ? 'is-curtain-dive'
+            : portal.phase === 'entering' || portal.phase === 'inside'
             ? 'is-pushed-aside'
             : ''
         }`}
